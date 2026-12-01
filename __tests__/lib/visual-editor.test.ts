@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { safeHref, safeImageSrc, BLOCK_TYPES } from '@/lib/visual-editor/config'
 import { isValidSlug, listPageSlugs, loadPage, validatePageData } from '@/lib/visual-editor/pages'
-import { decodeBase64Utf8, encodeBase64Utf8 } from '@/lib/visual-editor/github'
+import { decodeBase64Utf8, encodeBase64Utf8, publishPage } from '@/lib/visual-editor/github'
 
 describe('visual editor content', () => {
   it('every committed page in content/pages is valid', () => {
@@ -72,5 +72,77 @@ describe('visual editor GitHub encoding', () => {
   it('round-trips non-ASCII text through base64', () => {
     const text = 'Café — “quotes” 🎉'
     expect(decodeBase64Utf8(encodeBase64Utf8(text))).toBe(text)
+  })
+})
+
+describe('visual editor publishing', () => {
+  type Call = { method: string; url: string; body?: Record<string, unknown> }
+
+  function mockGitHub(openPr: boolean, staleBranch: boolean) {
+    const calls: Call[] = []
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      })
+    global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      const method = init?.method ?? 'GET'
+      calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined })
+      if (url.includes('/pulls?state=open')) {
+        return json(openPr ? [{ number: 7, html_url: 'https://github.com/x/pull/7' }] : [])
+      }
+      if (url.endsWith('/git/ref/heads/main')) return json({ object: { sha: 'main-sha' } })
+      if (url.endsWith('/git/ref/heads/visual-editor/welcome')) {
+        return staleBranch ? json({ object: { sha: 'old' } }) : json({}, 404)
+      }
+      if (method === 'DELETE') return new Response(null, { status: 204 })
+      if (url.endsWith('/git/refs') && method === 'POST') return json({}, 201)
+      if (method === 'PUT') return json({ content: { sha: 'new-sha' } })
+      if (url.endsWith('/pulls') && method === 'POST') {
+        return json({ number: 8, html_url: 'https://github.com/x/pull/8' }, 201)
+      }
+      return json({}, 404)
+    }) as typeof fetch
+    return calls
+  }
+
+  const args = {
+    slug: 'welcome',
+    path: 'content/pages/welcome.json',
+    text: '{}\n',
+    sha: 'file-sha',
+    author: 'tester',
+  }
+
+  it('never writes to main: it starts a fresh branch and opens a pull request', async () => {
+    const calls = mockGitHub(false, true)
+    const result = await publishPage('t', args)
+    expect(result).toEqual({
+      sha: 'new-sha',
+      pullRequest: { number: 8, url: 'https://github.com/x/pull/8' },
+    })
+    const put = calls.find((c) => c.method === 'PUT')
+    expect(put?.body).toMatchObject({ branch: 'visual-editor/welcome', sha: 'file-sha' })
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(true)
+    expect(calls.find((c) => c.url.endsWith('/git/refs'))?.body).toEqual({
+      ref: 'refs/heads/visual-editor/welcome',
+      sha: 'main-sha',
+    })
+    expect(calls.find((c) => c.url.endsWith('/pulls'))?.body).toMatchObject({
+      head: 'visual-editor/welcome',
+      base: 'main',
+    })
+  })
+
+  it('adds to the open pull request instead of starting another', async () => {
+    const calls = mockGitHub(true, true)
+    const result = await publishPage('t', args)
+    expect(result.pullRequest.number).toBe(7)
+    expect(calls.some((c) => c.method === 'DELETE' || c.url.endsWith('/git/refs'))).toBe(false)
+    expect(calls.some((c) => c.url.endsWith('/pulls') && c.method === 'POST')).toBe(false)
+    expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({
+      branch: 'visual-editor/welcome',
+    })
   })
 })

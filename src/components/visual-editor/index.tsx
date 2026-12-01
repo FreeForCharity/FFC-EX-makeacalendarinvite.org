@@ -8,8 +8,11 @@ import {
   EDITOR_REPO,
   checkAccess,
   listFiles,
+  editBranch,
+  findOpenPullRequest,
+  publishPage,
   readFile,
-  writeFile,
+  type PullRequestRef,
 } from '@/lib/visual-editor/github'
 import { sitePath } from '@/lib/site.config'
 
@@ -42,7 +45,7 @@ const button =
   'rounded bg-[#0073e6] px-5 py-2 font-bold text-white hover:bg-[#005bb5] disabled:opacity-50'
 const input = 'w-full rounded border border-[#999] px-3 py-2'
 
-type Open = { slug: string; data: PageData; sha?: string }
+type Open = { slug: string; data: PageData; sha?: string; pr: PullRequestRef | null }
 
 export default function VisualEditor() {
   const [token, setToken] = useState('')
@@ -99,12 +102,17 @@ export default function VisualEditor() {
     setBusy(true)
     setStatus('')
     try {
-      const file = await readFile(token, `${PAGES_DIR}/${slug}.json`)
+      // If this page already has changes waiting in a pull request, keep
+      // editing that version so earlier unmerged edits are not lost.
+      const pr = await findOpenPullRequest(token, slug)
+      const ref = pr ? editBranch(slug) : EDITOR_REPO.branch
+      const file = await readFile(token, `${PAGES_DIR}/${slug}.json`, ref)
       if (file) {
-        setOpen({ slug, data: JSON.parse(file.text) as PageData, sha: file.sha })
+        setOpen({ slug, data: JSON.parse(file.text) as PageData, sha: file.sha, pr })
       } else {
-        setOpen({ slug, data: emptyPage(slug.replace(/-/g, ' ')) })
+        setOpen({ slug, data: emptyPage(slug.replace(/-/g, ' ')), pr })
       }
+      if (pr) setStatus(`Showing the changes waiting in pull request #${pr.number}.`)
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not open the page.')
     } finally {
@@ -116,17 +124,16 @@ export default function VisualEditor() {
     if (!open) return
     setStatus('Publishing…')
     try {
-      const saved = await writeFile(
-        token,
-        `${PAGES_DIR}/${open.slug}.json`,
-        JSON.stringify(data, null, 2) + '\n',
-        `content: update ${open.slug} page with the visual editor (by ${login})`,
-        open.sha
-      )
-      setOpen({ ...open, data, sha: saved.sha })
-      if (!pages.includes(open.slug)) setPages([...pages, open.slug].sort())
+      const saved = await publishPage(token, {
+        slug: open.slug,
+        path: `${PAGES_DIR}/${open.slug}.json`,
+        text: JSON.stringify(data, null, 2) + '\n',
+        sha: open.sha,
+        author: login,
+      })
+      setOpen({ ...open, data, sha: saved.sha, pr: saved.pullRequest })
       setStatus(
-        `Published. The site rebuilds automatically and /pages/${open.slug}/ updates in a few minutes.`
+        `Saved to pull request #${saved.pullRequest.number}. The page goes live a few minutes after it is merged.`
       )
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Publishing failed.')
@@ -143,7 +150,8 @@ export default function VisualEditor() {
           <a className="underline" href={repoUrl}>
             GitHub repository
           </a>
-          , where every version is kept.
+          as a pull request, where every version is kept. The page goes live once the pull request
+          is merged.
         </p>
         <ol className="mb-6 list-decimal pl-6 leading-7">
           <li>
@@ -158,8 +166,8 @@ export default function VisualEditor() {
             <strong>{EDITOR_REPO.repo}</strong>.
           </li>
           <li>
-            Permissions: <strong>Contents</strong> set to <strong>Read and write</strong>. Nothing
-            else.
+            Permissions: <strong>Contents</strong> and <strong>Pull requests</strong>, both set to{' '}
+            <strong>Read and write</strong>. Nothing else.
           </li>
           <li>Create the token and paste it below. It is forgotten when you close this tab.</li>
         </ol>
@@ -263,6 +271,11 @@ export default function VisualEditor() {
         <span role="status" aria-live="polite">
           {status}
         </span>
+        {open.pr ? (
+          <a className="underline" href={open.pr.url} target="_blank" rel="noreferrer">
+            View pull request #{open.pr.number}
+          </a>
+        ) : null}
       </div>
       <div className="h-[85vh]">
         <Puck

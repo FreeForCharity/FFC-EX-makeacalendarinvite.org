@@ -22,7 +22,7 @@ const REPO_API = `${API}/repos/${EDITOR_REPO.owner}/${EDITOR_REPO.repo}`
 
 export type RepoFile = { text: string; sha: string }
 
-export type PullRequestRef = { number: number; url: string }
+export type PullRequestRef = { number: number; url: string; nodeId: string }
 
 export class GitHubError extends Error {
   constructor(
@@ -112,8 +112,10 @@ export async function findOpenPullRequest(
   const head = `${EDITOR_REPO.owner}:${editBranch(slug)}`
   const res = await gh(token, `${REPO_API}/pulls?state=open&head=${encodeURIComponent(head)}`)
   if (!res.ok) throw new GitHubError('Could not check for pending changes.', res.status)
-  const prs = (await res.json()) as { number: number; html_url: string }[]
-  return prs.length > 0 ? { number: prs[0].number, url: prs[0].html_url } : null
+  const prs = (await res.json()) as { number: number; html_url: string; node_id: string }[]
+  return prs.length > 0
+    ? { number: prs[0].number, url: prs[0].html_url, nodeId: prs[0].node_id }
+    : null
 }
 
 async function branchSha(token: string, branch: string): Promise<string | null> {
@@ -225,9 +227,51 @@ export async function publishPage(
         res.status
       )
     }
-    const pr = (await res.json()) as { number: number; html_url: string }
-    pullRequest = { number: pr.number, url: pr.html_url }
+    const pr = (await res.json()) as { number: number; html_url: string; node_id: string }
+    pullRequest = { number: pr.number, url: pr.html_url, nodeId: pr.node_id }
   }
 
   return { sha: newSha, pullRequest }
+}
+
+export type QueueResult = 'queued' | 'auto-merge' | 'manual'
+
+async function graphql(token: string, query: string, variables: Record<string, unknown>) {
+  const res = await gh(token, `${API}/graphql`, {
+    method: 'POST',
+    body: JSON.stringify({ query, variables }),
+  })
+  if (!res.ok) return { ok: false, message: `HTTP ${res.status}` }
+  const body = (await res.json()) as { errors?: { message: string }[] }
+  if (body.errors?.length) return { ok: false, message: body.errors[0].message }
+  return { ok: true, message: '' }
+}
+
+/**
+ * Send the page's pull request to merge once its checks pass (Clarke,
+ * 2026-12-01: "Yes, go live after checks"). `main` uses a merge queue, which
+ * re-runs the required checks before merging, so a broken page still never
+ * deploys.
+ *
+ * Two routes, because which one GitHub accepts depends on timing: while the
+ * pull request's checks are still running GitHub refuses a direct enqueue, and
+ * "merge when ready" (auto-merge) is the request it accepts instead. Both are
+ * safe to repeat, so a second Publish on the same pull request is harmless.
+ * If GitHub accepts neither, the editor says so and links the pull request.
+ */
+export async function queueForMerge(token: string, pr: PullRequestRef): Promise<QueueResult> {
+  const auto = await graphql(
+    token,
+    'mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: MERGE }) { clientMutationId } }',
+    { id: pr.nodeId }
+  )
+  if (auto.ok) return 'auto-merge'
+  const queued = await graphql(
+    token,
+    'mutation($id: ID!) { enqueuePullRequest(input: { pullRequestId: $id }) { clientMutationId } }',
+    { id: pr.nodeId }
+  )
+  if (queued.ok || /already (in the )?queue/i.test(queued.message)) return 'queued'
+  if (/already enabled/i.test(auto.message)) return 'auto-merge'
+  return 'manual'
 }

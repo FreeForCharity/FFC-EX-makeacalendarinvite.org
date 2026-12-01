@@ -6,7 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { safeHref, safeImageSrc, BLOCK_TYPES } from '@/lib/visual-editor/config'
 import { isValidSlug, listPageSlugs, loadPage, validatePageData } from '@/lib/visual-editor/pages'
-import { decodeBase64Utf8, encodeBase64Utf8, publishPage } from '@/lib/visual-editor/github'
+import {
+  decodeBase64Utf8,
+  encodeBase64Utf8,
+  publishPage,
+  queueForMerge,
+} from '@/lib/visual-editor/github'
 
 describe('visual editor content', () => {
   it('every committed page in content/pages is valid', () => {
@@ -90,7 +95,9 @@ describe('visual editor publishing', () => {
       const method = init?.method ?? 'GET'
       calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined })
       if (url.includes('/pulls?state=open')) {
-        return json(openPr ? [{ number: 7, html_url: 'https://github.com/x/pull/7' }] : [])
+        return json(
+          openPr ? [{ number: 7, html_url: 'https://github.com/x/pull/7', node_id: 'PR_7' }] : []
+        )
       }
       if (url.endsWith('/git/ref/heads/main')) return json({ object: { sha: 'main-sha' } })
       if (url.endsWith('/git/ref/heads/visual-editor/welcome')) {
@@ -100,7 +107,7 @@ describe('visual editor publishing', () => {
       if (url.endsWith('/git/refs') && method === 'POST') return json({}, 201)
       if (method === 'PUT') return json({ content: { sha: 'new-sha' } })
       if (url.endsWith('/pulls') && method === 'POST') {
-        return json({ number: 8, html_url: 'https://github.com/x/pull/8' }, 201)
+        return json({ number: 8, html_url: 'https://github.com/x/pull/8', node_id: 'PR_8' }, 201)
       }
       return json({}, 404)
     }) as typeof fetch
@@ -120,7 +127,7 @@ describe('visual editor publishing', () => {
     const result = await publishPage('t', args)
     expect(result).toEqual({
       sha: 'new-sha',
-      pullRequest: { number: 8, url: 'https://github.com/x/pull/8' },
+      pullRequest: { number: 8, url: 'https://github.com/x/pull/8', nodeId: 'PR_8' },
     })
     const put = calls.find((c) => c.method === 'PUT')
     expect(put?.body).toMatchObject({ branch: 'visual-editor/welcome', sha: 'file-sha' })
@@ -144,5 +151,42 @@ describe('visual editor publishing', () => {
     expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({
       branch: 'visual-editor/welcome',
     })
+  })
+})
+
+describe('visual editor go-live queueing', () => {
+  const pr = { number: 9, url: 'https://github.com/x/pull/9', nodeId: 'PR_9' }
+
+  function mockGraphql(answers: Record<string, string | null>) {
+    const sent: string[] = []
+    global.fetch = jest.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const { query, variables } = JSON.parse(String(init?.body))
+      expect(variables).toEqual({ id: 'PR_9' })
+      const name = /enablePullRequestAutoMerge/.test(query) ? 'auto' : 'enqueue'
+      sent.push(name)
+      const err = answers[name]
+      return new Response(JSON.stringify(err ? { errors: [{ message: err }] } : { data: {} }), {
+        status: 200,
+      })
+    }) as typeof fetch
+    return sent
+  }
+
+  it('asks GitHub to merge when ready first', async () => {
+    const sent = mockGraphql({ auto: null })
+    await expect(queueForMerge('t', pr)).resolves.toBe('auto-merge')
+    expect(sent).toEqual(['auto'])
+  })
+
+  it('falls back to the merge queue, and treats "already queued" as success', async () => {
+    mockGraphql({ auto: 'Auto merge is not allowed for this repository', enqueue: null })
+    await expect(queueForMerge('t', pr)).resolves.toBe('queued')
+    mockGraphql({ auto: 'nope', enqueue: 'Pull request is already in the queue' })
+    await expect(queueForMerge('t', pr)).resolves.toBe('queued')
+  })
+
+  it('reports manual when GitHub accepts neither, instead of claiming it went live', async () => {
+    mockGraphql({ auto: 'nope', enqueue: 'Required status check "CI" is in progress' })
+    await expect(queueForMerge('t', pr)).resolves.toBe('manual')
   })
 })

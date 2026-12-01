@@ -11,6 +11,7 @@ import {
   editBranch,
   findOpenPullRequest,
   publishPage,
+  queueForMerge,
   readFile,
   type PullRequestRef,
 } from '@/lib/visual-editor/github'
@@ -132,8 +133,13 @@ export default function VisualEditor() {
         author: login,
       })
       setOpen({ ...open, data, sha: saved.sha, pr: saved.pullRequest })
+      const pr = saved.pullRequest
+      setStatus(`Saved to pull request #${pr.number}. Sending it to go live…`)
+      const queued = await queueForMerge(token, pr)
       setStatus(
-        `Saved to pull request #${saved.pullRequest.number}. The page goes live a few minutes after it is merged.`
+        queued === 'manual'
+          ? `Saved to pull request #${pr.number}, but GitHub would not queue it automatically. Open the pull request and merge it to make the page live.`
+          : `Published. Pull request #${pr.number} goes live automatically once its checks pass, usually within half an hour.`
       )
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Publishing failed.')

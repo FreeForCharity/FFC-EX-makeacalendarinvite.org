@@ -11,8 +11,13 @@ This site has a drag-and-drop page editor at **`/edit/`**, built on the MIT-lice
   `visual-editor/<name>` and opens (or adds to) a pull request for that page.
 - `main` is protected by FFC's ruleset: changes reach it only through a pull request and the merge
   queue, and only organization admins can bypass that. So the editor never writes to `main`.
-- The pull request runs the normal CI. Once it merges, `deploy.yml` rebuilds the static site and the
-  page updates a few minutes later. If the file is invalid, CI fails and nothing goes live.
+- Publish then asks GitHub to merge that pull request once its checks pass (auto-merge, or the merge
+  queue directly). Clarke chose this on 2026-12-01 ("Yes, go live after checks"). If GitHub accepts
+  neither request, the editor says so and links the pull request for someone to merge.
+- The merge queue re-runs CI. Once it merges, `deploy.yml` rebuilds the static site and the page
+  updates a few minutes later. If the file is invalid, CI fails and nothing goes live. A review
+  comment left open on the pull request (Copilot reviews every pull request here) also holds it,
+  because the ruleset requires review threads to be resolved.
 - Every publish is a commit by the signed-in account, so the history and reverts live in GitHub.
 - Only accounts with write or maintain access on this repository can publish. Anyone can open
   `/edit/`, but GitHub refuses saves from everyone else.

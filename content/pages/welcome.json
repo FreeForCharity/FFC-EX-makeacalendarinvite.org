@@ -1,0 +1,32 @@
+{
+  "root": {
+    "props": {
+      "title": "Welcome",
+      "description": "A sample page made with the visual editor."
+    }
+  },
+  "content": [
+    {
+      "type": "Hero",
+      "props": {
+        "id": "Hero-welcome",
+        "title": "Welcome to Make A Calendar Invite",
+        "text": "This page was built with the visual page editor. Sign in at /edit/ to change it, then press Publish.",
+        "buttonLabel": "How it works",
+        "buttonHref": "/how/"
+      }
+    },
+    {
+      "type": "Heading",
+      "props": { "id": "Heading-welcome", "text": "Edit this page yourself", "level": "h2" }
+    },
+    {
+      "type": "Text",
+      "props": {
+        "id": "Text-welcome",
+        "text": "Drag blocks in from the left, click a block to change its words, and press Publish. Your change is saved to this site's GitHub repository and the site updates a few minutes later."
+      }
+    }
+  ],
+  "zones": {}
+}

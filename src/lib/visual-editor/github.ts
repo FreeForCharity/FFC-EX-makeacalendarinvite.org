@@ -195,6 +195,11 @@ export async function publishPage(
   const { slug, path, text, sha, author } = args
   const branch = editBranch(slug)
   let pullRequest = await findOpenPullRequest(token, slug)
+  if (pullRequest && (await isInMergeQueue(token, pullRequest))) {
+    // GitHub refuses pushes to a branch whose pull request is in the merge
+    // queue, and its refusal would otherwise read as an edit conflict.
+    throw new GitHubError(STILL_GOING_LIVE, 423)
+  }
   if (!pullRequest) await resetEditBranch(token, slug)
 
   const newSha = await putFile(
@@ -236,15 +241,38 @@ export async function publishPage(
 
 export type QueueResult = 'queued' | 'auto-merge' | 'manual'
 
-async function graphql(token: string, query: string, variables: Record<string, unknown>) {
+export const STILL_GOING_LIVE =
+  'Your last Publish of this page is still going live (this takes about 20 minutes). Try again once it is live.'
+
+type GraphqlResult = { ok: boolean; message: string; data?: Record<string, unknown> }
+
+async function graphql(
+  token: string,
+  query: string,
+  variables: Record<string, unknown>
+): Promise<GraphqlResult> {
   const res = await gh(token, `${API}/graphql`, {
     method: 'POST',
     body: JSON.stringify({ query, variables }),
   })
   if (!res.ok) return { ok: false, message: `HTTP ${res.status}` }
-  const body = (await res.json()) as { errors?: { message: string }[] }
+  const body = (await res.json()) as {
+    errors?: { message: string }[]
+    data?: Record<string, unknown>
+  }
   if (body.errors?.length) return { ok: false, message: body.errors[0].message }
-  return { ok: true, message: '' }
+  return { ok: true, message: '', data: body.data }
+}
+
+/** True while the pull request sits in the merge queue. Unknown counts as no. */
+async function isInMergeQueue(token: string, pr: PullRequestRef): Promise<boolean> {
+  const result = await graphql(
+    token,
+    'query($id: ID!) { node(id: $id) { ... on PullRequest { isInMergeQueue } } }',
+    { id: pr.nodeId }
+  )
+  const node = result.data?.node as { isInMergeQueue?: boolean } | undefined
+  return Boolean(node?.isInMergeQueue)
 }
 
 /**
@@ -255,14 +283,17 @@ async function graphql(token: string, query: string, variables: Record<string, u
  *
  * Two routes, because which one GitHub accepts depends on timing: while the
  * pull request's checks are still running GitHub refuses a direct enqueue, and
- * "merge when ready" (auto-merge) is the request it accepts instead. Both are
- * safe to repeat, so a second Publish on the same pull request is harmless.
+ * "merge when ready" (auto-merge) is the request it accepts instead. Asking
+ * again for a pull request that is already set up is answered as already
+ * done. (A second Publish while the pull request is IN the queue is stopped
+ * earlier, in publishPage, because GitHub refuses pushes to a queued branch.)
+ * No merge method is named: on a merge-queue branch the queue sets it.
  * If GitHub accepts neither, the editor says so and links the pull request.
  */
 export async function queueForMerge(token: string, pr: PullRequestRef): Promise<QueueResult> {
   const auto = await graphql(
     token,
-    'mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: MERGE }) { clientMutationId } }',
+    'mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id }) { clientMutationId } }',
     { id: pr.nodeId }
   )
   if (auto.ok) return 'auto-merge'

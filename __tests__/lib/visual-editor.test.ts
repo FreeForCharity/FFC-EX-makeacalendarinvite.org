@@ -11,6 +11,7 @@ import {
   encodeBase64Utf8,
   publishPage,
   queueForMerge,
+  STILL_GOING_LIVE,
 } from '@/lib/visual-editor/github'
 
 describe('visual editor content', () => {
@@ -62,6 +63,7 @@ describe('visual editor link safety', () => {
     expect(safeHref(' JavaScript:alert(1)')).toBe('#')
     expect(safeHref('data:text/html,hi')).toBe('#')
     expect(safeHref('//evil.example')).toBe('#')
+    expect(safeHref('/\\evil.example')).toBe('#')
     expect(safeHref('')).toBe('#')
   })
 
@@ -70,6 +72,7 @@ describe('visual editor link safety', () => {
     expect(safeImageSrc('/images/a.png')).toBe('/images/a.png')
     expect(safeImageSrc('http://example.org/a.png')).toBeNull()
     expect(safeImageSrc('javascript:x')).toBeNull()
+    expect(safeImageSrc('/\\evil.example/a.png')).toBeNull()
   })
 })
 
@@ -83,7 +86,7 @@ describe('visual editor GitHub encoding', () => {
 describe('visual editor publishing', () => {
   type Call = { method: string; url: string; body?: Record<string, unknown> }
 
-  function mockGitHub(openPr: boolean, staleBranch: boolean) {
+  function mockGitHub(openPr: boolean, staleBranch: boolean, inQueue = false) {
     const calls: Call[] = []
     const json = (body: unknown, status = 200) =>
       new Response(JSON.stringify(body), {
@@ -94,6 +97,7 @@ describe('visual editor publishing', () => {
       const url = String(input)
       const method = init?.method ?? 'GET'
       calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined })
+      if (url.endsWith('/graphql')) return json({ data: { node: { isInMergeQueue: inQueue } } })
       if (url.includes('/pulls?state=open')) {
         return json(
           openPr ? [{ number: 7, html_url: 'https://github.com/x/pull/7', node_id: 'PR_7' }] : []
@@ -140,6 +144,12 @@ describe('visual editor publishing', () => {
       head: 'visual-editor/welcome',
       base: 'main',
     })
+  })
+
+  it('refuses to push while the pull request is in the merge queue, with a clear message', async () => {
+    const calls = mockGitHub(true, true, true)
+    await expect(publishPage('t', args)).rejects.toThrow(STILL_GOING_LIVE)
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false)
   })
 
   it('adds to the open pull request instead of starting another', async () => {

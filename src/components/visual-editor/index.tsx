@@ -2,8 +2,13 @@
 
 import '@puckeditor/core/no-external.css'
 import { Puck } from '@puckeditor/core'
-import { useCallback, useEffect, useState } from 'react'
-import { emptyPage, visualEditorConfig, type PageData } from '@/lib/visual-editor/config'
+import { useRef, useState } from 'react'
+import {
+  emptyPage,
+  isValidSlug,
+  visualEditorConfig,
+  type PageData,
+} from '@/lib/visual-editor/config'
 import {
   EDITOR_REPO,
   checkAccess,
@@ -18,25 +23,9 @@ import {
 import { sitePath } from '@/lib/site.config'
 
 const PAGES_DIR = 'content/pages'
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const TOKEN_KEY = 'ffc-visual-editor-token'
-
-// sessionStorage, not localStorage: the token is gone when the tab closes.
-function loadToken(): string {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-function saveToken(token: string) {
-  try {
-    if (token) sessionStorage.setItem(TOKEN_KEY, token)
-    else sessionStorage.removeItem(TOKEN_KEY)
-  } catch {
-    // Storage blocked (private window): the person signs in again next visit.
-  }
-}
+// The token lives only in React state: never in sessionStorage or
+// localStorage, where any other script on the page (analytics tags) could read
+// it. Reloading the page signs the person out.
 
 const tokenUrl = 'https://github.com/settings/personal-access-tokens/new'
 const repoUrl = `https://github.com/${EDITOR_REPO.owner}/${EDITOR_REPO.repo}`
@@ -55,43 +44,46 @@ export default function VisualEditor() {
   const [pages, setPages] = useState<string[]>([])
   const [newSlug, setNewSlug] = useState('')
   const [open, setOpen] = useState<Open | null>(null)
-  const [status, setStatus] = useState('')
+  const [status, setStatusState] = useState({ text: '', error: false })
   const [busy, setBusy] = useState(false)
+  // A ref, not state: a double click fires twice before a re-render, and two
+  // publishes at once would race on the page's draft branch.
+  const publishing = useRef(false)
 
-  const signIn = useCallback(async (candidate: string) => {
+  const setStatus = (text: string, error = false) => setStatusState({ text, error })
+  const fail = (e: unknown, fallback: string) =>
+    setStatus(e instanceof Error ? e.message : fallback, true)
+
+  const signIn = async (candidate: string) => {
     setBusy(true)
     setStatus('')
     try {
       const access = await checkAccess(candidate)
       if (!access.canPush) {
         setStatus(
-          `Signed in as ${access.login}, but that account cannot save changes to this website. Ask the website administrator for access.`
+          `Signed in as ${access.login}, but that account cannot save changes to this website. Ask the website administrator for access.`,
+          true
         )
         return
       }
-      saveToken(candidate)
       setToken(candidate)
       setLogin(access.login)
       const files = await listFiles(candidate, PAGES_DIR)
-      setPages(files.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)))
+      // Same rule the build uses, so every listed page has a live URL.
+      setPages(
+        files
+          .filter((f) => f.endsWith('.json'))
+          .map((f) => f.slice(0, -5))
+          .filter(isValidSlug)
+      )
     } catch (e) {
-      saveToken('')
-      setStatus(e instanceof Error ? e.message : 'Sign-in failed.')
+      fail(e, 'Sign-in failed.')
     } finally {
       setBusy(false)
     }
-  }, [])
-
-  useEffect(() => {
-    const saved = loadToken()
-    if (!saved) return
-    // Deferred so the sign-in's state updates run outside the effect body.
-    const timer = setTimeout(() => void signIn(saved), 0)
-    return () => clearTimeout(timer)
-  }, [signIn])
+  }
 
   const signOut = () => {
-    saveToken('')
     setToken('')
     setLogin('')
     setOpen(null)
@@ -115,14 +107,15 @@ export default function VisualEditor() {
       }
       if (pr) setStatus(`Showing the changes waiting in pull request #${pr.number}.`)
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : 'Could not open the page.')
+      fail(e, 'Could not open the page.')
     } finally {
       setBusy(false)
     }
   }
 
   const publish = async (data: PageData) => {
-    if (!open) return
+    if (!open || publishing.current) return
+    publishing.current = true
     setStatus('Publishing…')
     try {
       const saved = await publishPage(token, {
@@ -139,10 +132,13 @@ export default function VisualEditor() {
       setStatus(
         queued === 'manual'
           ? `Saved to pull request #${pr.number}, but GitHub would not queue it automatically. Open the pull request and merge it to make the page live.`
-          : `Published. Pull request #${pr.number} goes live automatically once its checks pass, usually within half an hour.`
+          : `Published. Pull request #${pr.number} goes live automatically once its checks pass, usually within half an hour.`,
+        queued === 'manual'
       )
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : 'Publishing failed.')
+      fail(e, 'Publishing failed.')
+    } finally {
+      publishing.current = false
     }
   }
 
@@ -175,7 +171,7 @@ export default function VisualEditor() {
             Permissions: <strong>Contents</strong> and <strong>Pull requests</strong>, both set to{' '}
             <strong>Read and write</strong>. Nothing else.
           </li>
-          <li>Create the token and paste it below. It is forgotten when you close this tab.</li>
+          <li>Create the token and paste it below. It is kept only while this page is open.</li>
         </ol>
         <form
           onSubmit={(e) => {
@@ -198,9 +194,12 @@ export default function VisualEditor() {
             {busy ? 'Checking…' : 'Sign in'}
           </button>
         </form>
-        {status ? (
-          <p role="alert" className="mt-4 text-[#b00020]">
-            {status}
+        {status.text ? (
+          <p
+            role={status.error ? 'alert' : 'status'}
+            className={`mt-4 ${status.error ? 'text-[#b00020]' : 'text-[#333]'}`}
+          >
+            {status.text}
           </p>
         ) : null}
       </main>
@@ -208,7 +207,7 @@ export default function VisualEditor() {
   }
 
   if (!open) {
-    const slugOk = SLUG_PATTERN.test(newSlug) && !pages.includes(newSlug)
+    const slugOk = isValidSlug(newSlug) && !pages.includes(newSlug)
     return (
       <main id="main-content" className={box}>
         <h1 className="mb-2 text-[30px] font-bold">Choose a page to edit</h1>
@@ -256,9 +255,12 @@ export default function VisualEditor() {
             Create
           </button>
         </div>
-        {status ? (
-          <p role="alert" className="mt-4 text-[#b00020]">
-            {status}
+        {status.text ? (
+          <p
+            role={status.error ? 'alert' : 'status'}
+            className={`mt-4 ${status.error ? 'text-[#b00020]' : 'text-[#333]'}`}
+          >
+            {status.text}
           </p>
         ) : null}
       </main>
@@ -274,8 +276,12 @@ export default function VisualEditor() {
         <span>
           Editing <strong>/pages/{open.slug}/</strong> as {login}
         </span>
-        <span role="status" aria-live="polite">
-          {status}
+        <span
+          role={status.error ? 'alert' : 'status'}
+          aria-live="polite"
+          className={status.error ? 'text-[#b00020]' : ''}
+        >
+          {status.text}
         </span>
         {open.pr ? (
           <a className="underline" href={open.pr.url} target="_blank" rel="noreferrer">

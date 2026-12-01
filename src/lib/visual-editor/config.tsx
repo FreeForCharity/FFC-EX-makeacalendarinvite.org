@@ -1,4 +1,6 @@
 import type { Config, Data } from '@puckeditor/core'
+import { assetPath } from '@/lib/assetPath'
+import { sitePath } from '@/lib/site.config'
 
 /**
  * The building blocks a site editor can drag onto a page in the visual editor
@@ -12,6 +14,18 @@ import type { Config, Data } from '@puckeditor/core'
  * Every block renders its fields as React text or attributes, never as HTML,
  * so nothing typed into the editor can become markup or script on the page.
  */
+
+/** Page slugs become URLs (/pages/<slug>/), so they must be kebab-case. */
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+export function isValidSlug(slug: string): boolean {
+  return SLUG_PATTERN.test(slug) && slug.length <= 60
+}
+
+/** A same-origin path: one leading slash, not `//host` or `/\\host`. */
+function isSitePath(value: string): boolean {
+  return value.startsWith('/') && value[1] !== '/' && value[1] !== '\\'
+}
 
 export type HeroProps = { title: string; text: string; buttonLabel: string; buttonHref: string }
 export type HeadingProps = { text: string; level: 'h2' | 'h3' }
@@ -42,7 +56,7 @@ export function safeHref(href: string | undefined): string {
   const value = (href ?? '').trim()
   if (value === '') return '#'
   if (/^(https?:|mailto:|tel:)/i.test(value)) return value
-  if (value.startsWith('/') && !value.startsWith('//')) return value
+  if (isSitePath(value)) return sitePath(value)
   if (value.startsWith('#')) return value
   return '#'
 }
@@ -50,7 +64,7 @@ export function safeHref(href: string | undefined): string {
 export function safeImageSrc(src: string | undefined): string | null {
   const value = (src ?? '').trim()
   if (/^https:\/\//i.test(value)) return value
-  if (value.startsWith('/') && !value.startsWith('//')) return value
+  if (isSitePath(value)) return assetPath(value)
   return null
 }
 

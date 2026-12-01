@@ -1,18 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BLOCK_TYPES, type PageData } from './config'
+import { BLOCK_TYPES, isValidSlug, type PageData } from './config'
+
+export { SLUG_PATTERN, isValidSlug } from './config'
 
 /** Where the visual editor's pages live, relative to the repo root. */
 export const PAGES_DIR_IN_REPO = 'content/pages'
 
 export const PAGES_DIR = join(process.cwd(), PAGES_DIR_IN_REPO)
-
-/** Page slugs become URLs (/pages/<slug>/), so they must be kebab-case. */
-export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-
-export function isValidSlug(slug: string): boolean {
-  return SLUG_PATTERN.test(slug) && slug.length <= 60
-}
 
 /**
  * Check a page file's shape. Returns a list of problems (empty when valid).

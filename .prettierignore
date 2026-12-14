@@ -35,3 +35,5 @@ public/
 
 # Captured page markup (generated, whitespace-sensitive)
 src/clone-content/
+# Static WordPress clone assets (not source)
+scripts/ffc-wrap-policy-pages.mjs

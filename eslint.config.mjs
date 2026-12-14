@@ -19,6 +19,8 @@ const eslintConfig = [
   {
     ignores: [
       // Static WordPress clone assets (not source), added by workflow 706.
+      'scripts/ffc-wrap-policy-pages.mjs',
+      // Static WordPress clone assets (not source), added by workflow 706.
       'public/**',
       'node_modules/**',
       '.next/**',

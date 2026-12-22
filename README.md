@@ -134,6 +134,14 @@ on the branch; `.github/workflows/visual-baselines.yml` regenerates and commits 
 commit is made with the workflow token, which does not start CI on its own, so re-run the
 "CI - Build and Test" workflow on the PR (or push a follow-up commit) once the baselines land.
 
+## Deliberate differences from the original site
+
+Everything else should match the live site page by page, on desktop and phone:
+
+- The message form on Contact is an email link, because a static site has nowhere to send a form.
+- The search icon in the header is gone; it searched the WordPress database.
+- The Free For Charity footer, its policy pages and the cookie notice are added.
+
 ## Deployment and cutover
 
 `deploy.yml` builds and publishes to GitHub Pages on every push to `main`. It derives the base path

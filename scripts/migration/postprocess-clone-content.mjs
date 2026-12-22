@@ -7,11 +7,10 @@
  * behaviour lived in Divi's JavaScript. Some of that chrome has no meaning on a
  * static export and ships as a defect:
  *
- *  - The header search UI. Divi renders an EMPTY `<button>` (no text, no
- *    aria-label: an axe "button-name" violation on every page) that toggled a
- *    `<form role="search">` posting `?s=` to WordPress. A static host has no
- *    search backend, so the button does nothing and the form, if it could be
- *    reached, would reload the home page. Both are removed.
+ *  - The header search UI. Divi posts `?s=` to WordPress from a form opened by
+ *    an EMPTY `<button>` (no text, no aria-label: an axe "button-name"
+ *    violation on every page). The form is pointed at this site's own /search/
+ *    page and the controls are named; clone-enhance opens and closes the box.
  *
  *  - `url(false)` in Divi's generated CSS. A background layer whose image
  *    option was unset is emitted as `url(false)`, which the browser requests
@@ -28,7 +27,7 @@
  * to do".
  *
  * Usage: node scripts/migration/postprocess-clone-content.mjs [--check]
- *   --check  exit 1 if any fragment still carries the dead UI (CI guard)
+ *   --check  exit 1 if any fragment still needs one of these fixes (CI guard)
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -39,38 +38,35 @@ const CONTENT_DIR = join(ROOT, 'src', 'clone-content')
 const ASSETS_DIR = join(ROOT, 'public', '_ffc-assets')
 const check = process.argv.includes('--check')
 
-const SEARCH_BUTTON =
-  /<button type="button" class="et_pb_menu__icon et_pb_menu__search-button"><\/button>/g
-const SEARCH_CONTAINER_OPEN = '<div class="et_pb_menu__search-container'
-
-/** Remove a `<div ...>` block starting at `start`, tracking nested divs. */
-function removeBalancedDiv(html, start) {
-  const tag = /<div\b|<\/div>/g
-  tag.lastIndex = start
-  let depth = 0
-  let m
-  while ((m = tag.exec(html))) {
-    depth += m[0] === '</div>' ? -1 : 1
-    if (depth === 0) return html.slice(0, start) + html.slice(m.index + m[0].length)
-  }
-  throw new Error(`unbalanced <div> starting at offset ${start}`)
-}
-
-export function stripDeadSearchUi(html) {
-  let out = html
-  let buttons = 0
-  out = out.replace(SEARCH_BUTTON, () => {
-    buttons += 1
-    return ''
-  })
-  let containers = 0
-  for (;;) {
-    const i = out.indexOf(SEARCH_CONTAINER_OPEN)
-    if (i === -1) break
-    out = removeBalancedDiv(out, i)
-    containers += 1
-  }
-  return { html: out, buttons, containers }
+/** Point the header search at /search/ and name its controls. */
+export function wireSearchUi(html) {
+  let count = 0
+  const swap = (text, re, to) =>
+    text.replace(re, (...m) => {
+      count += 1
+      return to(...m)
+    })
+  let out = swap(
+    html,
+    /(<button type="button" class="et_pb_menu__icon et_pb_menu__search-button")>/g,
+    (_, open) => `${open} aria-label="Search">`
+  )
+  out = swap(
+    out,
+    /(<button type="button" class="et_pb_menu__icon et_pb_menu__close-search-button")>/g,
+    (_, open) => `${open} aria-label="Close search">`
+  )
+  out = swap(
+    out,
+    /(<form role="search"[^>]*\saction=")(?!%%BASE%%\/search\/")[^"]*"/g,
+    (_, open) => `${open}%%BASE%%/search/"`
+  )
+  out = swap(
+    out,
+    /<input type="search"(?![^>]*\saria-label=)/g,
+    () => '<input type="search" aria-label="Search for:"'
+  )
+  return { html: out, count }
 }
 
 export function fixDeadCssUrls(css) {
@@ -123,10 +119,9 @@ function main() {
     .sort()) {
     const path = join(CONTENT_DIR, name)
     const before = readFileSync(path, 'utf8')
-    const stripped = stripDeadSearchUi(before)
-    const unscoped = unscopeFontFaces(stripped.html)
+    const search = wireSearchUi(before)
+    const unscoped = unscopeFontFaces(search.html)
     const { css: html, count: cssFixes } = fixDeadCssUrls(unscoped.html)
-    const { buttons, containers } = stripped
     if (html === before) {
       console.log(`${name}: clean`)
       continue
@@ -134,19 +129,19 @@ function main() {
     dirty += 1
     if (check) {
       console.error(
-        `${name}: ${buttons} search button(s), ${containers} search container(s), ${cssFixes} url(false), ${unscoped.count} scoped @font-face still present`
+        `${name}: ${search.count} unwired search control(s), ${cssFixes} url(false), ${unscoped.count} scoped @font-face still present`
       )
       continue
     }
     writeFileSync(path, html)
     changed += 1
     console.log(
-      `${name}: removed ${buttons} search button(s), ${containers} search container(s), ${cssFixes} url(false), unscoped ${unscoped.count} @font-face`
+      `${name}: wired ${search.count} search control(s), ${cssFixes} url(false), unscoped ${unscoped.count} @font-face`
     )
   }
   if (check && dirty) {
     console.error(
-      `${dirty} fragment(s) carry dead search UI; run node scripts/migration/postprocess-clone-content.mjs`
+      `${dirty} fragment(s) need post-processing; run node scripts/migration/postprocess-clone-content.mjs`
     )
     process.exit(1)
   }

@@ -14,9 +14,9 @@ tax-status claim is rendered; see `src/components/ffc-footer` and `src/lib/site.
 Migration tracking: [epic #5](https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org/issues/5),
 part of [FFC-Cloudflare-Automation#702](https://github.com/FreeForCharity/FFC-Cloudflare-Automation/issues/702).
 
-## How to edit this site
+## Manage this site
 
-The "How to edit this site" link in the website footer points here. Anyone on the charity's team who
+The "Manage this site" link in the website footer points here. Anyone on the charity's team who
 wants to change the website starts with this section.
 
 ### Site owners: the charity's staff and board
@@ -57,17 +57,18 @@ is public.
 
 ## How the site is built
 
-| Piece                                | Where                                                           |
-| ------------------------------------ | --------------------------------------------------------------- |
-| Captured page markup                 | `src/clone-content/<slug>.html` (one fragment per page)         |
-| Routes                               | `src/app/{page,why,how,tips,contact}/page.tsx` load a fragment  |
-| Captured assets (CSS, fonts, images) | `public/_ffc-assets/`                                           |
-| Captured pages' client runtime       | `src/components/clone-enhance` (mobile menu, accordions)        |
-| Site-wide footer                     | `src/components/ffc-footer`                                     |
-| Policy pages, cookie consent, GTM    | template components under `src/app/*-policy`, `src/components/` |
-| Site identity                        | `src/lib/site.config.ts`                                        |
-| Analytics ids                        | `src/lib/analytics.config.ts` (GA4 via the GTM container)       |
-| Capture report and conversion log    | `docs/migration/`                                               |
+| Piece                                | Where                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| Captured page markup                 | `src/clone-content/<slug>.html` (one fragment per page)                   |
+| Routes                               | `src/app/{page,why,how,tips,contact}/page.tsx` load a fragment            |
+| Captured assets (CSS, fonts, images) | `public/_ffc-assets/`                                                     |
+| Captured pages' client runtime       | `src/components/clone-enhance` (menu, search, FAQs, viewer, contact form) |
+| Search results page                  | `src/lib/search-page.ts`, matching in `src/lib/site-search.ts`            |
+| Site-wide footer                     | `src/components/ffc-footer`                                               |
+| Policy pages, cookie consent, GTM    | template components under `src/app/*-policy`, `src/components/`           |
+| Site identity                        | `src/lib/site.config.ts`                                                  |
+| Analytics ids                        | `src/lib/analytics.config.ts` (GA4 via the GTM container)                 |
+| Capture report and conversion log    | `docs/migration/`                                                         |
 
 The fragments carry `%%BASE%%` tokens that `src/lib/clone-content.ts` replaces with the GitHub
 Pages base path at build time, so the same markup serves at the project URL and at a custom domain.
@@ -113,18 +114,18 @@ node scripts/migration/postprocess-clone-content.mjs --check
 
 ### End-to-end coverage (`tests/`)
 
-| Spec                                                                     | What it proves                                                                                                                                                                  |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site-pages.spec.ts`                                                     | Every content page: 200, exact title, one h1, every section in order, metadata, landmarks, no request to the legacy host, no failed asset, no console error, no dead CMS chrome |
-| `navigation.spec.ts`                                                     | Desktop menu lists and reaches every page; current page marked; mobile hamburger opens and closes with correct ARIA                                                             |
-| `accessibility.spec.ts`                                                  | axe-core WCAG 2.1 A/AA on every route (captured pages exempt `color-contrast`, tracked in #13)                                                                                  |
-| `visual.spec.ts`                                                         | Full-page screenshot of every route on desktop and mobile against committed baselines                                                                                           |
-| `not-found.spec.ts`                                                      | Unknown paths render the site 404 with the footer                                                                                                                               |
-| `policy-pages.spec.ts`                                                   | All seven policy routes and the footer links to them                                                                                                                            |
-| `footer-only.spec.ts`                                                    | Attribution footer, single h1, `main#main-content`                                                                                                                              |
-| `cookie-consent.spec.ts`                                                 | Banner, preferences modal, persistence, ARIA                                                                                                                                    |
-| `google-tag-manager.spec.ts`                                             | GTM container and consent mode (skips until a container id is configured)                                                                                                       |
-| `copyright.spec.ts`, `social-links.spec.ts`, `security-metadata.spec.ts` | Copyright line, social icons, CSP and security.txt                                                                                                                              |
+| Spec                                                                     | What it proves                                                                                                                                                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site-pages.spec.ts`                                                     | Every content page: 200, exact title, one h1, every section in order, metadata, landmarks, no request to the legacy host, no failed asset, no console error, header search, contact form, picture viewer |
+| `navigation.spec.ts`                                                     | Desktop menu lists and reaches every page; current page marked; mobile hamburger opens and closes with correct ARIA                                                                                      |
+| `accessibility.spec.ts`                                                  | axe-core WCAG 2.1 A/AA on every route (captured pages exempt `color-contrast`, tracked in #13)                                                                                                           |
+| `visual.spec.ts`                                                         | Full-page screenshot of every route on desktop and mobile against committed baselines                                                                                                                    |
+| `not-found.spec.ts`                                                      | Unknown paths render the site 404 with the footer                                                                                                                                                        |
+| `policy-pages.spec.ts`                                                   | All seven policy routes and the footer links to them                                                                                                                                                     |
+| `footer-only.spec.ts`                                                    | Attribution footer, single h1, `main#main-content`                                                                                                                                                       |
+| `cookie-consent.spec.ts`                                                 | Banner, preferences modal, persistence, ARIA                                                                                                                                                             |
+| `google-tag-manager.spec.ts`                                             | GTM container and consent mode (skips until a container id is configured)                                                                                                                                |
+| `copyright.spec.ts`, `social-links.spec.ts`, `security-metadata.spec.ts` | Copyright line, social icons, CSP and security.txt                                                                                                                                                       |
 
 ### Visual baselines
 
@@ -138,9 +139,14 @@ commit is made with the workflow token, which does not start CI on its own, so r
 
 Everything else should match the live site page by page, on desktop and phone:
 
-- The message form on Contact is an email link, because a static site has nowhere to send a form.
-- The search icon in the header is gone; it searched the WordPress database.
+- Submit on the Contact form opens the visitor's email app with the answers filled in, because a
+  static site has nowhere to send a form.
+- Search runs in the browser on `/search/` and leaves out the unused pages WordPress still lists
+  (hub, Sample Page, Hello world), which were not copied.
 - The Free For Charity footer, its policy pages and the cookie notice are added.
+
+The Contact form's markup in `src/clone-content/contact.html` and the picture names in `tips.html`
+are edited by hand. A new capture overwrites them, so put them back from git afterwards.
 
 ## Deployment and cutover
 

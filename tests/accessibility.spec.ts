@@ -10,6 +10,7 @@ import { policyPages, sitePages } from './site-pages'
 
 const routes = [
   ...sitePages.map((p) => ({ name: p.name, path: p.path, captured: true })),
+  { name: 'search', path: '/search/?s=reminder', captured: true },
   ...policyPages.map((p) => ({ ...p, captured: false })),
 ]
 

@@ -4,9 +4,8 @@ import { pathToFileURL } from 'node:url'
 
 /**
  * Unit tests for scripts/migration/postprocess-clone-content.mjs, the
- * post-capture pass that strips CMS chrome with no backend from the captured
- * fragments. It gates CI through the drift check, so each transformation is
- * pinned here: what it removes, what it must leave alone, and that running it
+ * post-capture pass that fixes CMS chrome in the captured fragments. It gates CI through the drift check, so each transformation is
+ * pinned here: what it changes, what it must leave alone, and that running it
  * twice changes nothing.
  *
  * The module is ESM and stays outside the jest/ts transform, so its pure
@@ -16,7 +15,7 @@ const root = join(__dirname, '..', '..')
 const script = join(root, 'scripts', 'migration', 'postprocess-clone-content.mjs')
 
 function callInChild<T>(
-  fn: 'stripDeadSearchUi' | 'fixDeadCssUrls' | 'unscopeFontFaces',
+  fn: 'wireSearchUi' | 'fixDeadCssUrls' | 'unscopeFontFaces',
   input: string
 ): T {
   const href = pathToFileURL(script).href
@@ -33,7 +32,7 @@ function callInChild<T>(
   return JSON.parse(out) as T
 }
 
-type StripResult = { html: string; buttons: number; containers: number }
+type SearchResult = { html: string; count: number }
 type CssResult = { css: string; count: number }
 
 const SEARCH_BUTTON =
@@ -46,54 +45,32 @@ const SEARCH_CONTAINER =
   '<button type="button" class="et_pb_menu__icon et_pb_menu__close-search-button"></button>' +
   '</div></div>'
 
-describe('postprocess-clone-content: stripDeadSearchUi', () => {
-  const header =
-    '<div class="et_pb_menu"><nav class="et-menu-nav"><ul class="et-menu"><li><a href="%%BASE%%/">Home</a></li></ul></nav>' +
-    SEARCH_BUTTON +
-    '<div class="et_mobile_nav_menu"><div class="mobile_menu_bar"></div></div>' +
-    SEARCH_CONTAINER +
-    '</div><div class="et_pb_column">after</div>'
+describe('postprocess-clone-content: wireSearchUi', () => {
+  const header = `<div class="et_pb_menu">${SEARCH_BUTTON}${SEARCH_CONTAINER}</div>`
 
-  it('removes the empty search button and the whole search container, nothing else', () => {
-    const result = callInChild<StripResult>('stripDeadSearchUi', header)
-    expect(result.buttons).toBe(1)
-    expect(result.containers).toBe(1)
-    expect(result.html).not.toContain('et_pb_menu__search')
-    expect(result.html).not.toContain('<form')
-    // The menu, the mobile bar and the sibling column survive, in order.
-    expect(result.html).toContain('<ul class="et-menu"><li><a href="%%BASE%%/">Home</a></li></ul>')
-    expect(result.html).toContain('<div class="mobile_menu_bar"></div>')
-    expect(result.html.indexOf('mobile_menu_bar')).toBeLessThan(result.html.indexOf('after'))
-    expect(result.html).toContain('<div class="et_pb_column">after</div>')
+  it('names both buttons and the box, and points the form at /search/', () => {
+    const result = callInChild<SearchResult>('wireSearchUi', header)
+    expect(result.count).toBe(4)
+    expect(result.html).toContain('et_pb_menu__search-button" aria-label="Search">')
+    expect(result.html).toContain('et_pb_menu__close-search-button" aria-label="Close search">')
+    expect(result.html).toContain('action="%%BASE%%/search/"')
+    expect(result.html).toContain('<input type="search" aria-label="Search for:" name="s" />')
   })
 
-  it('tracks nested divs so the container removal stops at its own closing tag', () => {
-    const nested =
-      '<div class="et_pb_menu__search-container">' +
-      '<div class="a"><div class="b"></div></div>' +
-      '</div>' +
-      '<div class="keep">keep</div>'
-    const result = callInChild<StripResult>('stripDeadSearchUi', nested)
-    expect(result.html).toBe('<div class="keep">keep</div>')
-    expect(result.containers).toBe(1)
-  })
-
-  it('leaves a named button and a non-search form alone', () => {
+  it('leaves other buttons and forms alone', () => {
     const page =
       '<button type="button" class="et_pb_menu__icon mobile_menu_bar" aria-label="Toggle menu"></button>' +
       '<form method="get" action="/thanks/"><input name="q" /></form>'
-    const result = callInChild<StripResult>('stripDeadSearchUi', page)
+    const result = callInChild<SearchResult>('wireSearchUi', page)
     expect(result.html).toBe(page)
-    expect(result.buttons).toBe(0)
-    expect(result.containers).toBe(0)
+    expect(result.count).toBe(0)
   })
 
   it('is idempotent', () => {
-    const once = callInChild<StripResult>('stripDeadSearchUi', header)
-    const twice = callInChild<StripResult>('stripDeadSearchUi', once.html)
+    const once = callInChild<SearchResult>('wireSearchUi', header)
+    const twice = callInChild<SearchResult>('wireSearchUi', once.html)
     expect(twice.html).toBe(once.html)
-    expect(twice.buttons).toBe(0)
-    expect(twice.containers).toBe(0)
+    expect(twice.count).toBe(0)
   })
 })
 

@@ -94,10 +94,10 @@ export const CONSENT_WAIT_FOR_UPDATE_MS = 500
  * visitors get denied-by-default and everyone else gets
  * granted-by-default.
  *
- * `url_passthrough` keeps click ids (gclid/wbraid) flowing through
- * navigation when cookies are denied, and `ads_data_redaction` strips ad
- * identifiers from tag requests while `ad_storage` is denied — both are
- * no-ops once consent is granted, so they cost nothing outside the EEA.
+ * `ads_data_redaction` strips ad identifiers from tag requests while
+ * `ad_storage` is denied. `url_passthrough` is left off on purpose: it adds a
+ * long `?_gl=...` tail to the address of every page a visitor clicks to, which
+ * the original site never did, and the site runs no ads that would use it.
  *
  * DELIBERATE DEVIATION from the freeforcharity reference: the UNSCOPED
  * grant also carries `wait_for_update`. There, GTM loads behind the
@@ -134,7 +134,6 @@ gtag('consent', 'default', {
   'security_storage': 'granted',
   'wait_for_update': ${CONSENT_WAIT_FOR_UPDATE_MS}
 });
-gtag('set', 'url_passthrough', true);
 gtag('set', 'ads_data_redaction', true);
 `.trim()
 

@@ -76,7 +76,8 @@
       "qs": "^6.16.0",
       "basic-ftp": "^6.2.1",
       "proxy-addr": "^2.0.8",
-      "compression": "^1.8.2"
+      "compression": "^1.8.2",
+      "ws@8": "^8.23.0"
     }
   }
 }

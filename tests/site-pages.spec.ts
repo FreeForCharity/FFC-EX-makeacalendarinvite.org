@@ -163,6 +163,60 @@ test.describe('contact page', () => {
   })
 })
 
+test.describe('behaviours the old theme provided', () => {
+  for (const path of ['/how/', '/tips/', '/contact/']) {
+    test(`FAQ on ${path} opens the tapped question and closes the open one`, async ({ page }) => {
+      await page.goto(path)
+      const items = page.locator('.et_pb_accordion').first().locator('.et_pb_accordion_item')
+      const first = items.nth(0)
+      const second = items.nth(1)
+      await expect(first.locator('.et_pb_toggle_content')).toBeVisible()
+      await expect(second.locator('.et_pb_toggle_content')).toBeHidden()
+
+      await second.getByRole('button').click()
+      await expect(second.locator('.et_pb_toggle_content')).toBeVisible()
+      await expect(first.locator('.et_pb_toggle_content')).toBeHidden()
+
+      await first.getByRole('button').press('Enter')
+      await expect(first.locator('.et_pb_toggle_content')).toBeVisible()
+      await expect(second.locator('.et_pb_toggle_content')).toBeHidden()
+    })
+  }
+
+  test('gallery pictures open in a viewer that closes again', async ({ page }) => {
+    await page.goto('/tips/')
+    await page.locator('a.et_pb_lightbox_image').first().click()
+    const viewer = page.getByRole('dialog', { name: 'Image viewer' })
+    await expect(viewer.locator('img')).toBeVisible()
+    await viewer.getByRole('button', { name: 'Close' }).click()
+    await expect(viewer).toHaveCount(0)
+    expect(new URL(page.url()).pathname).toBe('/tips/')
+  })
+
+  test('headings load the display font of the source site', async ({ page }) => {
+    await page.goto('/')
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready
+      return Array.from(document.fonts).some(
+        (f) => f.family.replace(/['"]/g, '') === 'Abril Fatface' && f.status === 'loaded'
+      )
+    })
+    expect(loaded).toBe(true)
+  })
+
+  for (const [id, path] of [
+    ['9', '/why/'],
+    ['11', '/how/'],
+    ['13', '/tips/'],
+    ['15', '/contact/'],
+  ]) {
+    test(`old address /?page_id=${id} lands on ${path}`, async ({ page }) => {
+      await page.goto(`/?page_id=${id}`)
+      await page.waitForURL(`**${path}`)
+    })
+  }
+})
+
 test.describe('home page', () => {
   test('explains the three steps', async ({ page }) => {
     await page.goto('/')

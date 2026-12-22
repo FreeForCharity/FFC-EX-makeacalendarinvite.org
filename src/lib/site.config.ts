@@ -164,10 +164,10 @@ export const siteConfig: SiteConfig = {
     'Make A Calendar Invite explains why calendar invites matter, how to make one, and tips for better event attendance.',
   shortDescription:
     'Why calendar invites matter, how to make one, and tips for better event attendance.',
-  // public/CNAME names the Pages custom domain, so this deploy is served
-  // there with no base path (deploy.yml reads the same signal). Pre-cutover
-  // that is staging.<domain>; hub workflow 120 flips both to the apex.
-  url: 'https://staging.makeacalendarinvite.org',
+  // Pre-cutover the copy is compared on the default GitHub Pages URL, so there
+  // is no public/CNAME and sitePath() adds the repository path. At cutover, add
+  // public/CNAME with the apex and set this to the apex origin in one commit.
+  url: 'https://freeforcharity.github.io',
   twitterHandle: '',
   contactEmail: 'contact@makeacalendarinvite.org',
   keywords: ['calendar invite', 'meeting invite', 'ics', 'event attendance'],

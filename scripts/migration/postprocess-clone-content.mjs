@@ -17,6 +17,12 @@
  *    option was unset is emitted as `url(false)`, which the browser requests
  *    as `<css dir>/false` and 404s on every page. Replaced with `none`.
  *
+ *  - A scope prefix in front of `@font-face`. The capture prefixes every
+ *    selector with `.ffc-clone`, and where a comment sits before an at-rule the
+ *    prefix lands on the at-rule: `.ffc-clone /* ... *\/@font-face {...}`. That
+ *    is an invalid rule, so the browser drops it, and the heading font (the
+ *    first face after each comment) never loads. The prefix is removed.
+ *
  * Idempotent: running it twice changes nothing. Reports what it changed per
  * file and exits non-zero only on a parse it cannot complete, never on "nothing
  * to do".
@@ -77,6 +83,16 @@ export function fixDeadCssUrls(css) {
   return { css: out, count }
 }
 
+export function unscopeFontFaces(html) {
+  const re = /\.ffc-clone\s+((?:\/\*[\s\S]*?\*\/\s*)+)(?=@font-face)/g
+  let count = 0
+  const out = html.replace(re, (_, comments) => {
+    count += 1
+    return comments
+  })
+  return { html: out, count }
+}
+
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name)
@@ -108,7 +124,8 @@ function main() {
     const path = join(CONTENT_DIR, name)
     const before = readFileSync(path, 'utf8')
     const stripped = stripDeadSearchUi(before)
-    const { css: html, count: cssFixes } = fixDeadCssUrls(stripped.html)
+    const unscoped = unscopeFontFaces(stripped.html)
+    const { css: html, count: cssFixes } = fixDeadCssUrls(unscoped.html)
     const { buttons, containers } = stripped
     if (html === before) {
       console.log(`${name}: clean`)
@@ -117,14 +134,14 @@ function main() {
     dirty += 1
     if (check) {
       console.error(
-        `${name}: ${buttons} search button(s), ${containers} search container(s), ${cssFixes} url(false) still present`
+        `${name}: ${buttons} search button(s), ${containers} search container(s), ${cssFixes} url(false), ${unscoped.count} scoped @font-face still present`
       )
       continue
     }
     writeFileSync(path, html)
     changed += 1
     console.log(
-      `${name}: removed ${buttons} search button(s), ${containers} search container(s), ${cssFixes} url(false)`
+      `${name}: removed ${buttons} search button(s), ${containers} search container(s), ${cssFixes} url(false), unscoped ${unscoped.count} @font-face`
     )
   }
   if (check && dirty) {

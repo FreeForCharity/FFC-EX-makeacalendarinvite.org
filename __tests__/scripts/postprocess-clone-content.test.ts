@@ -15,7 +15,10 @@ import { pathToFileURL } from 'node:url'
 const root = join(__dirname, '..', '..')
 const script = join(root, 'scripts', 'migration', 'postprocess-clone-content.mjs')
 
-function callInChild<T>(fn: 'stripDeadSearchUi' | 'fixDeadCssUrls', input: string): T {
+function callInChild<T>(
+  fn: 'stripDeadSearchUi' | 'fixDeadCssUrls' | 'unscopeFontFaces',
+  input: string
+): T {
   const href = pathToFileURL(script).href
   const out = execFileSync(
     process.execPath,
@@ -119,6 +122,25 @@ describe('postprocess-clone-content: fixDeadCssUrls', () => {
     const twice = callInChild<CssResult>('fixDeadCssUrls', once.css)
     expect(twice.css).toBe(once.css)
     expect(twice.count).toBe(0)
+  })
+})
+
+describe('postprocess-clone-content: unscopeFontFaces', () => {
+  type FontResult = { html: string; count: number }
+  const face = "@font-face {font-family: 'Abril Fatface';src: url(a.woff2)}"
+
+  it('drops the scope prefix that invalidates the first @font-face after a comment', () => {
+    const css = `<style>.ffc-clone /* a, .ffc-clone b *//* UA */${face}${face}</style>`
+    const result = callInChild<FontResult>('unscopeFontFaces', css)
+    expect(result.count).toBe(1)
+    expect(result.html).toBe(`<style>/* a, .ffc-clone b *//* UA */${face}${face}</style>`)
+  })
+
+  it('leaves ordinary scoped rules alone, commented or not', () => {
+    const css = `.ffc-clone /* note */ .a{color:red}.ffc-clone h1{color:blue}${face}`
+    const result = callInChild<FontResult>('unscopeFontFaces', css)
+    expect(result.html).toBe(css)
+    expect(result.count).toBe(0)
   })
 })
 

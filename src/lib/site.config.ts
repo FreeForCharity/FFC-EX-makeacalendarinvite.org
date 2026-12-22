@@ -167,7 +167,7 @@ export const siteConfig: SiteConfig = {
   // public/CNAME names the Pages custom domain, so this deploy is served
   // there with no base path (deploy.yml reads the same signal). Pre-cutover
   // that is staging.<domain>; hub workflow 120 flips both to the apex.
-  url: 'https://makeacalendarinvite.org',
+  url: 'https://staging.makeacalendarinvite.org',
   twitterHandle: '',
   contactEmail: 'contact@makeacalendarinvite.org',
   keywords: ['calendar invite', 'meeting invite', 'ics', 'event attendance'],

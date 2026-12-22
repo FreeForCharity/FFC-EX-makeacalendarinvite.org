@@ -16,7 +16,7 @@
 Contact: mailto:contact@makeacalendarinvite.org
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://makeacalendarinvite.org/.well-known/security.txt
-Canonical: https://makeacalendarinvite.org/security.txt
-Policy: https://makeacalendarinvite.org/vulnerability-disclosure-policy
-Acknowledgments: https://makeacalendarinvite.org/security-acknowledgements
+Canonical: https://staging.makeacalendarinvite.org/.well-known/security.txt
+Canonical: https://staging.makeacalendarinvite.org/security.txt
+Policy: https://staging.makeacalendarinvite.org/vulnerability-disclosure-policy
+Acknowledgments: https://staging.makeacalendarinvite.org/security-acknowledgements

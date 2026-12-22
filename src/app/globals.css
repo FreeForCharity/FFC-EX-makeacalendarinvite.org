@@ -402,6 +402,16 @@ body {
 /* The header's search box. The captured styles do the rest. */
 .ffc-clone .et_pb_menu .et_pb_menu__search input.et_pb_menu__search-input {
   font-size: 14px;
+  font-weight: 400;
+}
+
+/* Form fields on the original keep the browser's regular weight and line
+   height; this site's own reset makes them inherit the page's. */
+.ffc-clone .et_pb_contact_form .et_pb_contact_field .input {
+  font-weight: 400;
+}
+.ffc-clone .et_pb_contact_form .et_pb_contact_field select.input {
+  height: 56px;
 }
 
 /* --- Search results: the original theme's results page ---------------------

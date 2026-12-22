@@ -565,11 +565,18 @@ function wireSearchBox(module: Element): Teardown | null {
 }
 
 /** The search page: keep the pages that match `?s=`, best match first. */
-function showSearchResults(search: Element) {
+function showSearchResults(search: Element): Teardown {
   const query = new URLSearchParams(window.location.search).get('s') ?? ''
   const heading = search.querySelector('h1')
   if (heading) heading.textContent = `Results for "${query}"`
-  if (query.trim()) document.title = `${query} | ${siteConfig.name}`
+  // Next writes the page's own title after this has run, so put this one back.
+  const title = `${query} | ${siteConfig.name}`
+  const keepTitle = () => {
+    if (query.trim() && document.title !== title) document.title = title
+  }
+  const observer = new MutationObserver(keepTitle)
+  observer.observe(document.head, { childList: true, subtree: true, characterData: true })
+  keepTitle()
 
   const none = search.querySelector<HTMLElement>('.ffc-search__none')
   const results = Array.from(search.querySelectorAll<HTMLElement>('.ffc-search__result'))
@@ -580,6 +587,7 @@ function showSearchResults(search: Element) {
   results.forEach((result, index) => (result.hidden = !found.includes(index)))
   found.forEach((index) => none?.before(results[index]))
   if (none) none.hidden = found.length > 0
+  return () => observer.disconnect()
 }
 
 /**
@@ -676,7 +684,9 @@ export default function CloneEnhance() {
       const offSearch = wireSearchBox(module)
       if (offSearch) teardowns.push(offSearch)
     })
-    document.querySelectorAll('.ffc-search').forEach(showSearchResults)
+    document
+      .querySelectorAll('.ffc-search')
+      .forEach((search) => teardowns.push(showSearchResults(search)))
     document
       .querySelectorAll<HTMLFormElement>('form.et_pb_contact_form')
       .forEach((form) => teardowns.push(wireContactForm(form)))

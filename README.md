@@ -143,7 +143,8 @@ Everything else should match the live site page by page, on desktop and phone:
   static site has nowhere to send a form.
 - Search runs in the browser on `/search/` and leaves out the unused pages WordPress still lists
   (hub, Sample Page, Hello world), which were not copied.
-- The Free For Charity footer, its policy pages and the cookie notice are added.
+- The Free For Charity footer, its policy pages and the cookie notice are added. "Cookie Preferences" in
+  the footer reopens the notice so a visitor can change their choice.
 
 The Contact form's markup in `src/clone-content/contact.html` and the picture names in `tips.html`
 are edited by hand. A new capture overwrites them, so put them back from git afterwards.

@@ -14,9 +14,9 @@ tax-status claim is rendered; see `src/components/ffc-footer` and `src/lib/site.
 Migration tracking: [epic #5](https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org/issues/5),
 part of [FFC-Cloudflare-Automation#702](https://github.com/FreeForCharity/FFC-Cloudflare-Automation/issues/702).
 
-## Manage this site
+## How to edit this site
 
-The "Manage this site" link in the website footer points here. Anyone on the charity's team who
+The "How to edit this site" link in the website footer points here. Anyone on the charity's team who
 wants to change the website starts with this section.
 
 ### Site owners: the charity's staff and board

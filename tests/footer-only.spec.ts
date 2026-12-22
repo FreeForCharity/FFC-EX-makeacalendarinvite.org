@@ -22,6 +22,24 @@ test.describe('Site-wide footer and page landmarks', () => {
     await expect(footer.getByRole('link', { name: 'Terms of Service', exact: true })).toBeVisible()
   })
 
+  for (const path of ['/', '/contact/', '/privacy-policy/', '/no-such-page/']) {
+    test(`${path} footer links to Free For Charity and the editing guide`, async ({ page }) => {
+      await page.goto(path)
+
+      const footer = page.locator('footer.ffc-footer')
+      const ffc = footer.getByRole('link', { name: 'Free For Charity', exact: true }).first()
+      await expect(ffc).toBeVisible()
+      await expect(ffc).toHaveAttribute('href', /^https:\/\/freeforcharity\.org\/?$/)
+
+      const edit = footer.getByRole('link', { name: 'How to edit this site', exact: true })
+      await expect(edit).toBeVisible()
+      await expect(edit).toHaveAttribute(
+        'href',
+        'https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org#how-to-edit-this-site'
+      )
+    })
+  }
+
   test('should render a home page with a single top-level heading', async ({ page }) => {
     await page.goto('/')
 

@@ -134,6 +134,17 @@ test.describe('Cookie Preferences Modal', () => {
     })
   })
 
+  test('should reopen the preferences from the footer after a choice is made', async ({ page }) => {
+    await page.getByRole('button', { name: testConfig.cookieConsent.buttons.declineAll }).click()
+    await expect(page.locator('[role="region"][aria-label="Cookie consent notice"]')).toHaveCount(0)
+
+    await page
+      .locator('footer.ffc-footer')
+      .getByRole('button', { name: 'Cookie Preferences' })
+      .click()
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toBeVisible()
+  })
+
   test('should open preferences modal when clicking Customize', async ({ page }) => {
     // Click Customize button
     await page.getByRole('button', { name: testConfig.cookieConsent.buttons.customize }).click()

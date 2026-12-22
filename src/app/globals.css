@@ -228,12 +228,18 @@ body {
 .ffc-footer p {
   margin: 0 0 0.75rem;
 }
-.ffc-footer a {
+.ffc-footer a,
+.ffc-footer button {
   color: #1a4f8b;
   text-decoration: underline;
 }
+.ffc-footer button {
+  cursor: pointer;
+}
 .ffc-footer a:hover,
-.ffc-footer a:focus-visible {
+.ffc-footer a:focus-visible,
+.ffc-footer button:hover,
+.ffc-footer button:focus-visible {
   color: #10305a;
 }
 .ffc-footer__links {

@@ -1,5 +1,6 @@
 import { pageMetadata } from '@/lib/pageMetadata'
 import { loadCloneContent } from '@/lib/clone-content'
+import { assetPath } from '@/lib/assetPath'
 import { siteConfig } from '@/lib/site.config'
 import { LEGACY_PERMALINK_REDIRECT } from '@/lib/legacy-permalinks'
 
@@ -23,7 +24,10 @@ export const metadata = {
 export default function Page() {
   return (
     <main id="main-content">
-      <script dangerouslySetInnerHTML={{ __html: LEGACY_PERMALINK_REDIRECT }} />
+      <script
+        data-base={assetPath('')}
+        dangerouslySetInnerHTML={{ __html: LEGACY_PERMALINK_REDIRECT }}
+      />
       <div
         className="ffc-clone home wp-singular page-template-default page page-id-7 wp-theme-Divi et-tb-has-template et-tb-has-header et-tb-has-footer et_pb_button_helper_class et_cover_background et_pb_gutter et_pb_gutters3 et_pb_pagebuilder_layout et_no_sidebar et_divi_theme et-db"
         dangerouslySetInnerHTML={{ __html: loadCloneContent('index') }}

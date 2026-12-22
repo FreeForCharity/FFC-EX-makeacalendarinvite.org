@@ -13,11 +13,10 @@ export const LEGACY_PAGE_IDS: Readonly<Record<string, string>> = {
 
 const HOME_PAGE_ID = '7'
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
-
-/** Inline script for the home page. Runs before the page paints. */
-export const LEGACY_PERMALINK_REDIRECT = `(function(){var m=${JSON.stringify(
+/**
+ * Inline script for the home page. Runs before the page paints. The base path
+ * comes from the script tag's own `data-base`, so no value is written into code.
+ */
+export const LEGACY_PERMALINK_REDIRECT = `(function(){var b=document.currentScript.dataset.base||'',m=${JSON.stringify(
   LEGACY_PAGE_IDS
-)},q=new URLSearchParams(location.search),i=q.get('page_id')||q.get('p'),t;if(q.has('s'))t='/search/?s='+encodeURIComponent(q.get('s'));else if(i&&i!=='${HOME_PAGE_ID}')t=Object.prototype.hasOwnProperty.call(m,i)?m[i]:'/404.html';if(t)location.replace(${JSON.stringify(
-  basePath
-)}+t+location.hash)})()`
+)},q=new URLSearchParams(location.search),i=q.get('page_id')||q.get('p'),t;if(q.has('s'))t='/search/?s='+encodeURIComponent(q.get('s'));else if(i&&i!=='${HOME_PAGE_ID}')t=Object.prototype.hasOwnProperty.call(m,i)?m[i]:'/404.html';if(t)location.replace(b+t+location.hash)})()`

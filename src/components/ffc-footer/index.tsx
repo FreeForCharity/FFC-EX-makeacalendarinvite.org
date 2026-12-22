@@ -16,6 +16,7 @@ import { siteConfig } from '@/lib/site.config'
  *   3. "Supported Charity Login" link to the supporting organization's hub.
  *   4. Copyright line with the build year and the site's name.
  *   5. Policy links.
+ *   6. "How to edit this site", the repository README's editing section.
  *
  * Level 1 vs Level 2. The EIN line, the Candid link and the tax-status clause
  * are Level 2 items for an organization with IRS recognition. The shared
@@ -26,6 +27,10 @@ import { siteConfig } from '@/lib/site.config'
 
 /** A real IRS Employer Identification Number: two digits, hyphen, seven digits. */
 const EIN_SHAPE = /^\d{2}-\d{7}$/
+
+/** The README section written for the charity's own staff and board. */
+const EDIT_THIS_SITE_URL =
+  'https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org#how-to-edit-this-site'
 
 /**
  * The parent organization to ASSERT, or null.
@@ -100,6 +105,11 @@ export default function FfcFooter() {
           <li>
             <a href={siteConfig.supportedBy.hubUrl} target="_blank" rel="noopener noreferrer">
               Supported Charity Login
+            </a>
+          </li>
+          <li>
+            <a href={EDIT_THIS_SITE_URL} target="_blank" rel="noopener noreferrer">
+              How to edit this site
             </a>
           </li>
           <li>

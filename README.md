@@ -143,11 +143,13 @@ enforces it).
 
 Cutover order (hub workflows in FFC-Cloudflare-Automation):
 
-1. `119` creates `staging.makeacalendarinvite.org` in Cloudflare; the repo sets `public/CNAME` to it.
+1. The copy is compared with the live site, page by page, on the default Pages URL. The repo has no
+   `public/CNAME` and no Pages custom domain while that goes on.
 2. `121` preflight must report READY (origin healthy, artifact apex-ready, CAA, HTTPS).
-3. `120` flips Cloudflare DNS and `public/CNAME` to the apex.
+3. Set `public/CNAME`, `siteConfig.url` and both `security.txt` files to the apex in one PR (`120`
+   skips a missing `public/CNAME`), then `120` flips Cloudflare DNS.
 
-The policy pages print the site origin, so every origin change (staging, then the apex) reflows
+The policy pages print the site origin, so the origin change at cutover reflows
 them. The PR that changes `siteConfig.url` must also bump `refresh` in `.github/visual-baselines.json`
 so the visual baselines follow the content.
 

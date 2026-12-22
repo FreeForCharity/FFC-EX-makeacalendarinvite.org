@@ -410,8 +410,14 @@ body {
 .ffc-clone .et_pb_contact_form .et_pb_contact_field .input {
   font-weight: 400;
 }
+.ffc-clone .et_pb_contact_form .et_pb_contact_field input.input {
+  line-height: 1.5;
+}
 .ffc-clone .et_pb_contact_form .et_pb_contact_field select.input {
   height: 56px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.5;
 }
 
 /* --- Search results: the original theme's results page ---------------------

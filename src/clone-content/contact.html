@@ -116,11 +116,20 @@ a,.ffc-clone abbr,.ffc-clone acronym,.ffc-clone address,.ffc-clone applet,.ffc-c
 							</div>
 							
 							
+							<button type="button" class="et_pb_menu__icon et_pb_menu__search-button" aria-label="Search"></button>
 							<div class="et_mobile_nav_menu">
 				<div class="mobile_nav closed">
 					<span class="mobile_menu_bar"></span>
 				</div>
 			</div>
+						</div>
+						<div class="et_pb_menu__search-container et_pb_menu__search-container--disabled">
+							<div class="et_pb_menu__search">
+								<form role="search" method="get" class="et_pb_menu__search-form" action="%%BASE%%/search/">
+									<input type="search" class="et_pb_menu__search-input" placeholder="Search &hellip;" name="s" title="Search for:" aria-label="Search for:" />
+								</form>
+								<button type="button" class="et_pb_menu__icon et_pb_menu__close-search-button" aria-label="Close search"></button>
+							</div>
 						</div>
 						
 					</div>
@@ -326,7 +335,29 @@ a,.ffc-clone abbr,.ffc-clone acronym,.ffc-clone address,.ffc-clone applet,.ffc-c
 				<div class="et-pb-contact-message"></div>
 				
 				<div class="et_pb_contact">
-					<div class="ffc-contact-fallback" style="border:1px solid #ccc;border-radius:6px;padding:1rem;margin:1rem 0"><p style="margin:0 0 .5rem">This form has moved to email.</p><p style="margin:0"><a href="mailto:contact@makeacalendarinvite.org?subject=Website%20enquiry%20from%20makeacalendarinvite.org">contact@makeacalendarinvite.org</a></p></div>
+					<form class="et_pb_contact_form clearfix" method="dialog" novalidate>
+						<p class="et_pb_contact_field et_pb_contact_field_0 et_pb_contact_field_last" data-id="email" data-type="email">
+							<input type="email" id="et_pb_contact_email_0" class="input" name="email" autocomplete="email" placeholder="Email Address" aria-label="Email Address" required>
+						</p>
+						<p class="et_pb_contact_field et_pb_contact_field_1 et_pb_contact_field_last" data-id="name" data-type="input">
+							<input type="text" id="et_pb_contact_name_0" class="input" name="name" autocomplete="name" placeholder="Name" aria-label="Name" required>
+						</p>
+						<p class="et_pb_contact_field et_pb_contact_field_2 et_pb_contact_field_last" data-id="service" data-type="select">
+							<select id="et_pb_contact_service_0" class="et_pb_contact_select input" name="service" aria-label="What service are you interested in?">
+								<option value="">What service are you interested in?</option>
+								<option value="Divi AI">Divi AI</option>
+								<option value="Divi Marketplace">Divi Marketplace</option>
+								<option value="Divi Builder">Divi Builder</option>
+							</select>
+						</p>
+						<p class="et_pb_contact_field et_pb_contact_field_3 et_pb_contact_field_last" data-id="note" data-type="text">
+							<textarea id="et_pb_contact_note_0" class="et_pb_contact_message input" name="note" placeholder="Add an option note" aria-label="Add an option note"></textarea>
+						</p>
+						<div class="et_contact_bottom_container">
+							<button type="submit" class="et_pb_contact_submit et_pb_button">Submit</button>
+						</div>
+					</form>
+					<noscript><p>This form opens your email app, which needs JavaScript. You can write to <a href="mailto:contact@makeacalendarinvite.org">contact@makeacalendarinvite.org</a> instead.</p></noscript>
 				</div>
 			</div>
 			

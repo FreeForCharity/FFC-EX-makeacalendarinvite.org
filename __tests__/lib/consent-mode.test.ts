@@ -78,8 +78,8 @@ describe('CONSENT_MODE_BOOTSTRAP', () => {
     expect(holds).toHaveLength(2)
   })
 
-  it('keeps click ids and redacts ad identifiers while consent is denied', () => {
-    expect(CONSENT_MODE_BOOTSTRAP).toContain("gtag('set', 'url_passthrough', true)")
+  it('redacts ad identifiers while consent is denied, and leaves page addresses alone', () => {
+    expect(CONSENT_MODE_BOOTSTRAP).not.toContain('url_passthrough')
     expect(CONSENT_MODE_BOOTSTRAP).toContain("gtag('set', 'ads_data_redaction', true)")
   })
 

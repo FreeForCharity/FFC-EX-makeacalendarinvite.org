@@ -14,9 +14,9 @@ tax-status claim is rendered; see `src/components/ffc-footer` and `src/lib/site.
 Migration tracking: [epic #5](https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org/issues/5),
 part of [FFC-Cloudflare-Automation#702](https://github.com/FreeForCharity/FFC-Cloudflare-Automation/issues/702).
 
-## How to edit this site
+## Manage this site
 
-The "How to edit this site" link in the website footer points here. Anyone on the charity's team who
+The "Manage this site" link in the website footer points here. Anyone on the charity's team who
 wants to change the website starts with this section.
 
 ### Site owners: the charity's staff and board
@@ -138,9 +138,14 @@ commit is made with the workflow token, which does not start CI on its own, so r
 
 Everything else should match the live site page by page, on desktop and phone:
 
-- The message form on Contact is an email link, because a static site has nowhere to send a form.
-- The search icon in the header is gone; it searched the WordPress database.
+- Submit on the Contact form opens the visitor's email app with the answers filled in, because a
+  static site has nowhere to send a form.
+- Search runs in the browser on `/search/` and leaves out the unused pages WordPress still lists
+  (hub, Sample Page, Hello world), which were not copied.
 - The Free For Charity footer, its policy pages and the cookie notice are added.
+
+The Contact form's markup in `src/clone-content/contact.html` and the picture names in `tips.html`
+are edited by hand. A new capture overwrites them, so put them back from git afterwards.
 
 ## Deployment and cutover
 

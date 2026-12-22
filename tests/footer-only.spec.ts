@@ -31,11 +31,11 @@ test.describe('Site-wide footer and page landmarks', () => {
       await expect(ffc).toBeVisible()
       await expect(ffc).toHaveAttribute('href', /^https:\/\/freeforcharity\.org\/?$/)
 
-      const edit = footer.getByRole('link', { name: 'How to edit this site', exact: true })
+      const edit = footer.getByRole('link', { name: 'Manage this site', exact: true })
       await expect(edit).toBeVisible()
       await expect(edit).toHaveAttribute(
         'href',
-        'https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org#how-to-edit-this-site'
+        'https://github.com/FreeForCharity/FFC-EX-makeacalendarinvite.org#manage-this-site'
       )
     })
   }

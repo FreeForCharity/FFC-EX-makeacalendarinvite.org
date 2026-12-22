@@ -398,3 +398,275 @@ body {
     padding-bottom: 2.855%;
   }
 }
+
+/* The header's search box. The captured styles do the rest. */
+.ffc-clone .et_pb_menu .et_pb_menu__search input.et_pb_menu__search-input {
+  font-size: 14px;
+}
+
+/* --- Search results: the original theme's results page ---------------------
+   `.ffc-clone` in front of every rule: the captured reset zeroes any div,
+   heading or form inside the clone and is printed after this file. */
+.ffc-clone .ffc-search {
+  color: #3c3a47;
+  font-family: 'Poppins', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.75em;
+}
+.ffc-clone .ffc-search__band {
+  background: #219ebc;
+  padding: 80px 0;
+}
+.ffc-clone .ffc-search__list {
+  background: #fff;
+  padding: 80px 0 20px;
+}
+.ffc-clone .ffc-search__row {
+  width: 80%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.ffc-clone .ffc-search h1,
+.ffc-clone .ffc-search h2 {
+  font-family: 'Abril Fatface', serif;
+  font-weight: 400;
+  padding-bottom: 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ffc-clone .ffc-search h1 {
+  color: #fff;
+  font-size: 72px;
+  line-height: 1.15em;
+  margin-bottom: 2.75%;
+  text-align: center;
+}
+.ffc-clone .ffc-search h2 {
+  color: #0e0c19;
+  font-size: 24px;
+  line-height: 1.4em;
+}
+.ffc-clone .ffc-search p {
+  padding: 0;
+  margin: 0;
+}
+.ffc-clone .ffc-search form {
+  max-width: 500px;
+  margin: 0 auto;
+}
+.ffc-clone .ffc-search input[type='search'] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4em;
+}
+.ffc-clone .ffc-search input[type='search']::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+.ffc-clone .ffc-search__result,
+.ffc-clone .ffc-search__none {
+  margin-bottom: 60px;
+}
+.ffc-clone .ffc-search__result[hidden],
+.ffc-clone .ffc-search__none[hidden] {
+  display: none;
+}
+.ffc-clone .ffc-search__none p {
+  font-size: 14px;
+  line-height: 1.7em;
+}
+@media (max-width: 980px) {
+  .ffc-clone .ffc-search {
+    font-size: 15px;
+  }
+  .ffc-clone .ffc-search h1 {
+    font-size: 40px;
+    margin-bottom: 30px;
+  }
+  .ffc-clone .ffc-search h2 {
+    font-size: 18px;
+  }
+  .ffc-clone .ffc-search__result,
+  .ffc-clone .ffc-search__none {
+    margin-bottom: 42px;
+  }
+  .ffc-clone .ffc-search__list {
+    padding-bottom: 38px;
+  }
+}
+@media (max-width: 767px) {
+  .ffc-clone .ffc-search {
+    font-size: 14px;
+  }
+  .ffc-clone .ffc-search h1 {
+    font-size: 24px;
+  }
+  .ffc-clone .ffc-search h2 {
+    font-size: 15px;
+  }
+}
+
+/* --- Not-found page: the original theme's --------------------------------- */
+.ffc-notfound {
+  padding: 80px 0;
+  background: #fff;
+  color: #3c3a47;
+  font-family: 'Poppins', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.75em;
+}
+.ffc-notfound img {
+  display: block;
+  width: 899px;
+  max-width: 100%;
+  height: auto;
+}
+.ffc-notfound h1 {
+  margin: 6px 0 20px;
+  color: #0e0c19;
+  font-family: 'Abril Fatface', serif;
+  font-size: 50px;
+  font-weight: 400;
+  line-height: 1.2em;
+}
+.ffc-notfound p {
+  margin: 0 0 38px;
+}
+.ffc-notfound__button {
+  position: relative;
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 100px;
+  background: #219ebc;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7em;
+  text-decoration: none;
+}
+@media (max-width: 980px) {
+  .ffc-notfound {
+    padding: 0 0 50px;
+    font-size: 15px;
+    text-align: center;
+  }
+  .ffc-notfound h1 {
+    font-size: 28px;
+    text-align: left;
+  }
+  .ffc-notfound p {
+    margin-bottom: 30px;
+  }
+  .ffc-notfound p br {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .ffc-notfound {
+    font-size: 14px;
+  }
+  .ffc-notfound h1 {
+    font-size: 20px;
+  }
+}
+
+/* --- Picture viewer: how the original site shows a gallery picture --------- */
+dialog.ffc-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+dialog.ffc-viewer[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ffc-viewer::backdrop {
+  background: transparent;
+}
+.ffc-viewer__shade {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0b;
+  opacity: 0.8;
+}
+.ffc-viewer__frame {
+  position: relative;
+}
+.ffc-viewer__frame img {
+  display: block;
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 80px);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
+.ffc-viewer__close {
+  position: absolute;
+  top: -49px;
+  right: -3px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font:
+    28px/44px Arial,
+    Baskerville,
+    monospace;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.2;
+}
+.ffc-viewer__close:hover,
+.ffc-viewer__close:focus-visible {
+  opacity: 1;
+}
+
+/* What the Contact form says once Submit has opened the visitor's email app. */
+.ffc-clone .ffc-form-note {
+  clear: both;
+  margin: 24px 0 0 3%;
+  outline: none;
+  text-align: left;
+}
+.ffc-clone .ffc-form-note--next {
+  padding: 18px 20px;
+  border-left: 4px solid #219ebc;
+  background: #f4f4f4;
+}
+.ffc-clone .ffc-form-note--error {
+  color: #b3261e;
+}
+.ffc-clone .ffc-form-note__title {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+.ffc-clone .ffc-form-note button {
+  margin: 10px 10px 0 0;
+  padding: 8px 16px;
+  border: 1px solid #17708a;
+  background: #fff;
+  color: #17708a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

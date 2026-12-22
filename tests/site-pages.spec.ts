@@ -125,10 +125,16 @@ for (const sitePage of sitePages) {
       expect(problems.consoleErrors, 'console errors').toEqual([])
     })
 
-    test('has no dead search form or unnamed button left from the CMS', async ({ page }) => {
+    test('has a header search that opens, closes and has named controls', async ({ page }) => {
       await page.goto(sitePage.path)
-      await expect(page.locator('form[role="search"]')).toHaveCount(0)
-      await expect(page.locator('.et_pb_menu__search-button')).toHaveCount(0)
+      const menu = page.locator('.et_pb_menu').first()
+      const box = menu.getByRole('searchbox', { name: 'Search for:' })
+      await expect(box).toBeHidden()
+      await menu.getByRole('button', { name: 'Search', exact: true }).click()
+      await expect(box).toBeVisible()
+      await expect(box).toBeFocused()
+      await menu.getByRole('button', { name: 'Close search' }).click()
+      await expect(box).toBeHidden()
       // Every image a visitor can see has alternative text.
       const unnamedImages = await page.locator('main img:not([alt])').count()
       expect(unnamedImages).toBe(0)
@@ -157,16 +163,36 @@ test.describe('narrow-screen layout matches the original site', () => {
 })
 
 test.describe('contact page', () => {
-  test('routes contact to email instead of the retired form backend', async ({ page }) => {
+  test('the form asks the same questions and hands the answers to an email app', async ({
+    page,
+  }) => {
     await page.goto('/contact/')
+    const form = page.locator('form.et_pb_contact_form')
+    const next = page.getByRole('status').filter({ hasText: 'One step left' })
 
-    const mailto = page.locator('main a[href^="mailto:contact@makeacalendarinvite.org"]')
-    expect(await mailto.count()).toBeGreaterThan(0)
-    await expect(mailto.first()).toBeVisible()
-    // The replaced form explains where messages go now.
-    await expect(page.getByText('This form has moved to email', { exact: false })).toBeVisible()
-    // Nothing on the page can still submit to a server.
-    await expect(page.locator('main form')).toHaveCount(0)
+    await form.getByRole('button', { name: 'Submit' }).click()
+    await expect(page.getByText('Please enter your email address.')).toBeVisible()
+    await expect(form.getByRole('textbox', { name: 'Email Address' })).toBeFocused()
+    await expect(next).toHaveCount(0)
+
+    await form.getByRole('textbox', { name: 'Email Address' }).fill('visitor@example.org')
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill('A Visitor')
+    const service = form.getByRole('combobox', { name: 'What service are you interested in?' })
+    await expect(service.getByRole('option')).toHaveText([
+      'What service are you interested in?',
+      'Divi AI',
+      'Divi Marketplace',
+      'Divi Builder',
+    ])
+    await service.selectOption('Divi Builder')
+    await form.getByRole('textbox', { name: 'Add an option note' }).fill('Hello')
+    await form.getByRole('button', { name: 'Submit' }).click()
+
+    await expect(next).toBeVisible()
+    await expect(next).toContainText('contact@makeacalendarinvite.org')
+    await expect(next.getByRole('button', { name: 'Open my email app' })).toBeVisible()
+    await expect(next.getByRole('button', { name: 'Copy the message' })).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe('/contact/')
   })
 
   test('answers the common questions', async ({ page }) => {
@@ -235,6 +261,42 @@ test.describe('behaviours the old theme provided', () => {
       await page.waitForURL(`**${path}`)
     })
   }
+})
+
+test.describe('search', () => {
+  const titles = (page: Page) => page.locator('.ffc-search__result:visible h2')
+
+  test('the header box finds pages that contain every word', async ({ page }) => {
+    await page.goto('/')
+    const menu = page.locator('.et_pb_menu').first()
+    await menu.getByRole('button', { name: 'Search', exact: true }).click()
+    await menu.getByRole('searchbox').fill('google outlook')
+    await menu.getByRole('searchbox').press('Enter')
+    await page.waitForURL(/\/search\/\?s=google\+outlook$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Results for "google outlook"')
+    await expect(page).toHaveTitle('google outlook | Make A Calendar Invite')
+    await expect(titles(page)).toHaveText(['Why', 'Tips'])
+    await titles(page).first().getByRole('link').click()
+    await page.waitForURL('**/why/')
+  })
+
+  test('says so when nothing matches, and can be refined', async ({ page }) => {
+    await page.goto('/search/?s=giraffe')
+    await expect(page.getByText('No Results Found')).toBeVisible()
+    await expect(titles(page)).toHaveCount(0)
+    const refine = page.getByRole('searchbox', { name: 'Refine Your Search' })
+    await refine.fill('reminder')
+    await refine.press('Enter')
+    await expect(titles(page)).toHaveText(['Home', 'Why', 'How', 'Tips', 'Contact'])
+    await expect(page.getByText('No Results Found')).toBeHidden()
+  })
+
+  test('old search addresses still work, and old pages that are gone say so', async ({ page }) => {
+    await page.goto('/?s=reminder')
+    await page.waitForURL('**/search/?s=reminder')
+    await page.goto('/?page_id=999')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page Not Found')
+  })
 })
 
 test.describe('home page', () => {

@@ -51,34 +51,17 @@ describe('not-found page (app/not-found.tsx)', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('identifies itself as a 404', () => {
+  it("shows the original site's picture and message", () => {
     render(<NotFound />)
 
-    expect(screen.getByText(/error 404/i)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /error 404/i })).toBeInTheDocument()
+    expect(screen.getByText(/the page you’re looking for doesn’t exist/i)).toBeInTheDocument()
   })
 
   it('offers a route back to the home page', () => {
     render(<NotFound />)
 
-    expect(screen.getByRole('link', { name: /home page/i })).toHaveAttribute('href', '/')
-  })
-
-  it('links to the vulnerability disclosure policy from siteConfig', () => {
-    render(<NotFound />)
-
-    expect(screen.getByRole('link', { name: /vulnerability disclosure policy/i })).toHaveAttribute(
-      'href',
-      siteConfig.vulnerabilityDisclosurePath
-    )
-  })
-
-  it('exposes the configured contact email as a mailto link', () => {
-    render(<NotFound />)
-
-    expect(screen.getByRole('link', { name: siteConfig.contactEmail })).toHaveAttribute(
-      'href',
-      `mailto:${siteConfig.contactEmail}`
-    )
+    expect(screen.getByRole('link', { name: /back home/i })).toHaveAttribute('href', '/')
   })
 })
 

@@ -136,6 +136,26 @@ for (const sitePage of sitePages) {
   })
 }
 
+test.describe('narrow-screen layout matches the original site', () => {
+  test.use({ viewport: { width: 500, height: 900 } })
+
+  test('leaves no gap above the header', async ({ page }) => {
+    for (const path of ['/', '/why/', '/how/', '/tips/', '/contact/']) {
+      await page.goto(path)
+      await expect(page.locator('#page-container')).toHaveCSS('padding-top', '0px')
+    }
+  })
+
+  test('keeps the closing Contact text and button side by side', async ({ page }) => {
+    await page.goto('/contact/')
+    const text = await page.locator('.et_pb_column_10').boundingBox()
+    const button = await page.locator('.et_pb_column_11').boundingBox()
+    expect(text && button).toBeTruthy()
+    expect(Math.abs(text!.y - button!.y)).toBeLessThan(2)
+    expect(button!.x).toBeGreaterThan(text!.x + text!.width - 1)
+  })
+})
+
 test.describe('contact page', () => {
   test('routes contact to email instead of the retired form backend', async ({ page }) => {
     await page.goto('/contact/')

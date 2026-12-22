@@ -376,3 +376,25 @@ body {
     min-height: 0;
   }
 }
+
+/*
+ * The capture prefixes every selector with `.ffc-clone`, but WordPress's body
+ * classes are on that same element, so a rule written for a body class never
+ * matches. This one removes the room Divi leaves above the header on phones
+ * and tablets when the header comes from the theme builder.
+ */
+@media (max-width: 980px) {
+  .ffc-clone.et-tb-has-header #page-container {
+    padding-top: 0 !important;
+  }
+}
+
+/*
+ * Divi's script marks the plain column of a mixed section when the page loads,
+ * and its padding makes the opening block of the Tips page this much taller.
+ */
+@media (min-width: 981px) {
+  .ffc-clone.page-id-13 .et_pb_section_0 > .et_pb_row > .et_pb_column_0 {
+    padding-bottom: 2.855%;
+  }
+}

@@ -416,6 +416,21 @@ body {
   }
 }
 
+/*
+ * The blue band behind How's examples stops at 70% of the section. Once the
+ * columns stack the words run past that, white on white, so there the band is
+ * measured from the bottom instead and ends halfway down the picture.
+ */
+@media (max-width: 980px) {
+  .ffc-clone.page-id-11 div.et_pb_section.et_pb_section_3 {
+    background-image: linear-gradient(
+      180deg,
+      #219ebc calc(100% - 22vw - 80px),
+      #ffffff calc(100% - 22vw - 80px)
+    ) !important;
+  }
+}
+
 /* The header's search box. The captured styles do the rest. */
 .ffc-clone .et_pb_menu .et_pb_menu__search input.et_pb_menu__search-input {
   font-size: 14px;

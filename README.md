@@ -143,7 +143,7 @@ Everything else should match the live site page by page, on desktop and phone:
   it held only the old theme's sample text (a made-up phone number, address and form). The header
   carries the real email address and phone number.
 - Two spelling mistakes on the home page are corrected, and the How page no longer scrolls sideways
-  on phones and tablets.
+  or hides the last words of its examples on phones and tablets.
 - Search runs in the browser on `/search/` and leaves out the unused pages WordPress still lists
   (hub, Sample Page, Hello world), which were not copied.
 - The Free For Charity footer, its policy pages and the cookie notice are added. "Cookie Preferences" in

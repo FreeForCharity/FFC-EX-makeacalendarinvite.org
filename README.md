@@ -1,11 +1,10 @@
 # makeacalendarinvite.org
 
 The static site for [Make A Calendar Invite](https://makeacalendarinvite.org) ("Just make one!"), a
-Free For Charity supported site. The content was captured from the live WordPress site (Divi on
+Free For Charity supported site. The content was captured from the original WordPress site (Divi on
 WPMU DEV) and is served as a static Next.js export on GitHub Pages.
 
-- Pre-cutover: `https://freeforcharity.github.io/FFC-EX-makeacalendarinvite.org/`
-- After cutover (hub workflow 120): `https://makeacalendarinvite.org`
+- Address: `https://makeacalendarinvite.org`
 
 This is a pre-501c3 site. The footer is the FFC standard at **Level 1**: identity, policy links, the
 permanent "Supported by Free For Charity" attribution, and an email contact. No EIN, Candid link or
@@ -160,16 +159,11 @@ from one signal: `public/CNAME` present means a custom domain at the root; absen
 URL. `siteConfig.url` and both `security.txt` copies must agree with that signal (`check:drift`
 enforces it).
 
-Cutover order (hub workflows in FFC-Cloudflare-Automation):
+To go back to the old site, remove `public/CNAME`, restore the previous `siteConfig.url` and
+`security.txt` addresses, clear the Pages custom domain and point the naked domain's A record at the
+old server again.
 
-1. The copy is compared with the live site, page by page, on the default Pages URL. The repo has no
-   `public/CNAME` and no Pages custom domain while that goes on.
-2. `121` preflight must report READY (origin healthy, artifact apex-ready, CAA, HTTPS).
-3. Set `public/CNAME`, `siteConfig.url` and both `security.txt` files to the apex in one PR (`120`
-   skips a missing `public/CNAME`), then `120` flips Cloudflare DNS.
-
-The policy pages print the site origin, so the origin change at cutover reflows
-them. The PR that changes `siteConfig.url` must also bump `refresh` in `.github/visual-baselines.json`
+The policy pages print the site origin, so a PR that changes `siteConfig.url` must also bump `refresh` in `.github/visual-baselines.json`
 so the visual baselines follow the content.
 
 `post-deploy-smoke.yml` verifies the live deployment after each publish and screenshots it.

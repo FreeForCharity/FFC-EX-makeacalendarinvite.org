@@ -79,7 +79,10 @@ export function pageText(name: string): string {
  * match what the visitor typed.
  */
 export function searchPageHtml(): string {
+  // Search is not a page in the menu, so none of the menu's pages is marked.
   const shell = loadCloneContent(SHELL)
+    .replace(/ (current-menu-item|current_page_item|page_item|page-item-\d+)(?=[ "])/g, '')
+    .replace(/ aria-current="page"/g, '')
   const start = shell.indexOf(MAIN_OPEN)
   const articleStart = shell.indexOf('<article', start)
   const [, articleEnd] = contentBounds(shell, SHELL)

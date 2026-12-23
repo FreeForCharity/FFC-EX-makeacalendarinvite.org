@@ -52,6 +52,7 @@ describe('the search page', () => {
     expect(titles).toEqual(['Home', 'Why', 'How', 'Tips'])
     expect(body.querySelectorAll('h1')).toHaveLength(1)
     expect(body.querySelector('header .et_pb_menu')).not.toBeNull()
+    expect(body.querySelector('.current-menu-item, [aria-current]')).toBeNull()
     expect(body.querySelector('#et-main-area')?.textContent).toContain('Yes this site really is')
     expect(body.querySelector('article')).toBeNull()
   })

@@ -13,7 +13,7 @@ function destination(search: string): string | null {
 describe('LEGACY_PERMALINK_REDIRECT', () => {
   it.each([
     ['?page_id=9', '/base/why/'],
-    ['?p=15', '/base/contact/'],
+    ['?p=15', '/base/'],
     ['?page_id=999', '/base/404.html'],
     ['?s=google outlook', '/base/search/?s=google%20outlook'],
     ['?s=', '/base/search/?s='],

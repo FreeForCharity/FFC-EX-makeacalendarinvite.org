@@ -4,6 +4,8 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 const MAIN_OPEN = '<div id="et-main-area">'
 const FOOTER_SECTION = 'et_pb_section_0_tb_footer'
+/** The captured page whose header, footer and styles the results page borrows. */
+const SHELL = 'why'
 
 /** The pages search covers, in the order and with the summaries the original site lists them. */
 const PAGES = [
@@ -34,13 +36,6 @@ const PAGES = [
     title: 'Tips',
     excerpt:
       "Discover the secrets to making your calendar invites irresistible and ensure your events are never missed.Don't let your events go unnoticed. Follow our tips to create engaging and informative calendar invites.1. Use a clear and concise subject line that highlights...",
-  },
-  {
-    fragment: 'contact',
-    path: '/contact/',
-    title: 'Contact',
-    excerpt:
-      'Ensure your appointments and events are never missed. Create a calendar invite today and keep everyone in the loop.(123) 456-7890info@makeacalendarinvite.com5678 Invite Lane, Suite 200, New York, NY 10001We value your feedback! Fill out the form below to share your...',
   },
 ] as const
 
@@ -84,12 +79,12 @@ export function pageText(name: string): string {
  * match what the visitor typed.
  */
 export function searchPageHtml(): string {
-  const shell = loadCloneContent('contact')
+  const shell = loadCloneContent(SHELL)
   const start = shell.indexOf(MAIN_OPEN)
   const articleStart = shell.indexOf('<article', start)
-  const [, articleEnd] = contentBounds(shell, 'contact')
+  const [, articleEnd] = contentBounds(shell, SHELL)
   if (articleStart === -1 || articleEnd === -1) {
-    throw new Error('cannot find the article in the captured contact page')
+    throw new Error(`cannot find the article in the captured "${SHELL}" page`)
   }
 
   const results = PAGES.map(

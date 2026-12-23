@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 // The captured pages carry the site's own @font-face rules; borrow them here.
 const FONT_FACES = (
-  loadCloneContent('contact').match(/@font-face\s*\{[^}]*format\('woff2'\)[^}]*\}/g) ?? []
+  loadCloneContent('why').match(/@font-face\s*\{[^}]*format\('woff2'\)[^}]*\}/g) ?? []
 ).join('')
 
 export default function NotFound() {

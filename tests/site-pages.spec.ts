@@ -146,71 +146,48 @@ test.describe('narrow-screen layout matches the original site', () => {
   test.use({ viewport: { width: 500, height: 900 } })
 
   test('leaves no gap above the header', async ({ page }) => {
-    for (const path of ['/', '/why/', '/how/', '/tips/', '/contact/']) {
+    for (const path of ['/', '/why/', '/how/', '/tips/']) {
       await page.goto(path)
       await expect(page.locator('#page-container')).toHaveCSS('padding-top', '0px')
     }
   })
 
-  test('keeps the closing Contact text and button side by side', async ({ page }) => {
-    await page.goto('/contact/')
-    const text = await page.locator('.et_pb_column_10').boundingBox()
-    const button = await page.locator('.et_pb_column_11').boundingBox()
-    expect(text && button).toBeTruthy()
-    expect(Math.abs(text!.y - button!.y)).toBeLessThan(2)
-    expect(button!.x).toBeGreaterThan(text!.x + text!.width - 1)
-  })
-})
-
-test.describe('contact page', () => {
-  test('the form asks the same questions and hands the answers to an email app', async ({
-    page,
-  }) => {
-    await page.goto('/contact/')
-    const form = page.locator('form.et_pb_contact_form')
-    const next = page.getByRole('status').filter({ hasText: 'One step left' })
-
-    await form.getByRole('button', { name: 'Submit' }).click()
-    await expect(page.getByText('Please enter your email address.')).toBeVisible()
-    await expect(form.getByRole('textbox', { name: 'Email Address' })).toBeFocused()
-    await expect(next).toHaveCount(0)
-
-    await form.getByRole('textbox', { name: 'Email Address' }).fill('visitor@example.org')
-    await form.getByRole('textbox', { name: 'Name', exact: true }).fill('A Visitor')
-    const service = form.getByRole('combobox', { name: 'What service are you interested in?' })
-    await expect(service.getByRole('option')).toHaveText([
-      'What service are you interested in?',
-      'Divi AI',
-      'Divi Marketplace',
-      'Divi Builder',
-    ])
-    await service.selectOption('Divi Builder')
-    await form.getByRole('textbox', { name: 'Add an option note' }).fill('Hello')
-    await form.getByRole('button', { name: 'Submit' }).click()
-
-    await expect(next).toBeVisible()
-    await expect(next).toContainText('contact@makeacalendarinvite.org')
-    await expect(next.getByRole('button', { name: 'Open my email app' })).toBeVisible()
-    await expect(next.getByRole('button', { name: 'Copy the message' })).toBeVisible()
-    expect(new URL(page.url()).pathname).toBe('/contact/')
-  })
-
-  test('answers the common questions', async ({ page }) => {
-    await page.goto('/contact/')
-    const faq = [
-      'How do I create a calendar invite?',
-      'Can I edit a calendar invite after sending it?',
-      'How do I add a reminder to a calendar invite?',
-      'How do I cancel a calendar invite?',
-    ]
-    for (const question of faq) {
-      await expect(page.getByRole('heading', { level: 3, name: question })).toBeVisible()
+  test('no page scrolls sideways', async ({ page }) => {
+    for (const width of [500, 820, 1000]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const { path } of sitePages) {
+        await page.goto(path)
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        )
+        expect(extra, `${path} at ${width}px`).toBeLessThanOrEqual(0)
+      }
     }
   })
 })
 
+test.describe('the old Contact page', () => {
+  for (const address of ['/contact/', '/?page_id=15']) {
+    test(`${address} lands on the home page`, async ({ page }) => {
+      await page.goto(address)
+      await page.waitForURL((url) => url.pathname === '/' && url.search === '')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Effortlessly Schedule Your Events'
+      )
+    })
+  }
+
+  test('is kept out of search engines and the sitemap', async ({ request }) => {
+    const html = await (await request.get('/contact/')).text()
+    expect(html).toMatch(/<meta name="robots" content="noindex/)
+    expect(html).toContain('http-equiv="refresh"')
+    expect(html).not.toMatch(/\(123\) 456-7890|New York/)
+    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/contact')
+  })
+})
+
 test.describe('behaviours the old theme provided', () => {
-  for (const path of ['/how/', '/tips/', '/contact/']) {
+  for (const path of ['/how/', '/tips/']) {
     test(`FAQ on ${path} opens the tapped question and closes the open one`, async ({ page }) => {
       await page.goto(path)
       const items = page.locator('.et_pb_accordion').first().locator('.et_pb_accordion_item')
@@ -254,7 +231,6 @@ test.describe('behaviours the old theme provided', () => {
     ['9', '/why/'],
     ['11', '/how/'],
     ['13', '/tips/'],
-    ['15', '/contact/'],
   ]) {
     test(`old address /?page_id=${id} lands on ${path}`, async ({ page }) => {
       await page.goto(`/?page_id=${id}`)
@@ -287,7 +263,7 @@ test.describe('search', () => {
     const refine = page.getByRole('searchbox', { name: 'Refine Your Search' })
     await refine.fill('reminder')
     await refine.press('Enter')
-    await expect(titles(page)).toHaveText(['Home', 'Why', 'How', 'Tips', 'Contact'])
+    await expect(titles(page)).toHaveText(['Home', 'Why', 'How', 'Tips'])
     await expect(page.getByText('No Results Found')).toBeHidden()
   })
 

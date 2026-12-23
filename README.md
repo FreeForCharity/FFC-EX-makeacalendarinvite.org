@@ -57,18 +57,18 @@ is public.
 
 ## How the site is built
 
-| Piece                                | Where                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------- |
-| Captured page markup                 | `src/clone-content/<slug>.html` (one fragment per page)                   |
-| Routes                               | `src/app/{page,why,how,tips,contact}/page.tsx` load a fragment            |
-| Captured assets (CSS, fonts, images) | `public/_ffc-assets/`                                                     |
-| Captured pages' client runtime       | `src/components/clone-enhance` (menu, search, FAQs, viewer, contact form) |
-| Search results page                  | `src/lib/search-page.ts`, matching in `src/lib/site-search.ts`            |
-| Site-wide footer                     | `src/components/ffc-footer`                                               |
-| Policy pages, cookie consent, GTM    | template components under `src/app/*-policy`, `src/components/`           |
-| Site identity                        | `src/lib/site.config.ts`                                                  |
-| Analytics ids                        | `src/lib/analytics.config.ts` (GA4 via the GTM container)                 |
-| Capture report and conversion log    | `docs/migration/`                                                         |
+| Piece                                | Where                                                           |
+| ------------------------------------ | --------------------------------------------------------------- |
+| Captured page markup                 | `src/clone-content/<slug>.html` (one fragment per page)         |
+| Routes                               | `src/app/{page,why,how,tips}/page.tsx` load a fragment          |
+| Captured assets (CSS, fonts, images) | `public/_ffc-assets/`                                           |
+| Captured pages' client runtime       | `src/components/clone-enhance` (menu, search, FAQs, viewer)     |
+| Search results page                  | `src/lib/search-page.ts`, matching in `src/lib/site-search.ts`  |
+| Site-wide footer                     | `src/components/ffc-footer`                                     |
+| Policy pages, cookie consent, GTM    | template components under `src/app/*-policy`, `src/components/` |
+| Site identity                        | `src/lib/site.config.ts`                                        |
+| Analytics ids                        | `src/lib/analytics.config.ts` (GA4 via the GTM container)       |
+| Capture report and conversion log    | `docs/migration/`                                               |
 
 The fragments carry `%%BASE%%` tokens that `src/lib/clone-content.ts` replaces with the GitHub
 Pages base path at build time, so the same markup serves at the project URL and at a custom domain.
@@ -139,15 +139,19 @@ commit is made with the workflow token, which does not start CI on its own, so r
 
 Everything else should match the live site page by page, on desktop and phone:
 
-- Submit on the Contact form opens the visitor's email app with the answers filled in, because a
-  static site has nowhere to send a form.
+- The Contact page is gone and its address leads to the home page. The menu never linked to it, and
+  it held only the old theme's sample text (a made-up phone number, address and form). The header
+  carries the real email address and phone number.
+- Two spelling mistakes on the home page are corrected, and the How page no longer scrolls sideways
+  or hides the last words of its examples on phones and tablets.
 - Search runs in the browser on `/search/` and leaves out the unused pages WordPress still lists
   (hub, Sample Page, Hello world), which were not copied.
 - The Free For Charity footer, its policy pages and the cookie notice are added. "Cookie Preferences" in
   the footer reopens the notice so a visitor can change their choice.
 
-The Contact form's markup in `src/clone-content/contact.html` and the picture names in `tips.html`
-are edited by hand. A new capture overwrites them, so put them back from git afterwards.
+The spelling corrections in `src/clone-content/index.html` and the picture names in `tips.html` are
+edited by hand. A new capture overwrites them and brings the Contact page back, so put them back
+from git afterwards.
 
 ## Deployment and cutover
 

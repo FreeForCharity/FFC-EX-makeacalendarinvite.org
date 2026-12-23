@@ -405,25 +405,36 @@ body {
   }
 }
 
+/*
+ * The closing block of the How page reaches 398px past its column, into the
+ * empty column beside it. Narrower screens have no such column, so there the
+ * words ran off the page and the whole page scrolled sideways.
+ */
+@media (max-width: 1100px) {
+  .ffc-clone.page-id-11 .et_pb_blurb_0.et_pb_blurb {
+    margin-right: 0 !important;
+  }
+}
+
+/*
+ * The blue band behind How's examples stops at 70% of the section. Once the
+ * columns stack the words run past that, white on white, so there the band is
+ * measured from the bottom instead and ends halfway down the picture.
+ */
+@media (max-width: 980px) {
+  .ffc-clone.page-id-11 div.et_pb_section.et_pb_section_3 {
+    background-image: linear-gradient(
+      180deg,
+      #219ebc calc(100% - 22vw - 80px),
+      #ffffff calc(100% - 22vw - 80px)
+    ) !important;
+  }
+}
+
 /* The header's search box. The captured styles do the rest. */
 .ffc-clone .et_pb_menu .et_pb_menu__search input.et_pb_menu__search-input {
   font-size: 14px;
   font-weight: 400;
-}
-
-/* Form fields on the original keep the browser's regular weight and line
-   height; this site's own reset makes them inherit the page's. */
-.ffc-clone .et_pb_contact_form .et_pb_contact_field .input {
-  font-weight: 400;
-}
-.ffc-clone .et_pb_contact_form .et_pb_contact_field input.input {
-  line-height: 1.5;
-}
-.ffc-clone .et_pb_contact_form .et_pb_contact_field select.input {
-  height: 56px;
-  padding-top: 0;
-  padding-bottom: 0;
-  line-height: 1.5;
 }
 
 /* --- Search results: the original theme's results page ---------------------
@@ -661,34 +672,4 @@ dialog.ffc-viewer[open] {
 .ffc-viewer__close:hover,
 .ffc-viewer__close:focus-visible {
   opacity: 1;
-}
-
-/* What the Contact form says once Submit has opened the visitor's email app. */
-.ffc-clone .ffc-form-note {
-  clear: both;
-  margin: 24px 0 0 3%;
-  outline: none;
-  text-align: left;
-}
-.ffc-clone .ffc-form-note--next {
-  padding: 18px 20px;
-  border-left: 4px solid #219ebc;
-  background: #f4f4f4;
-}
-.ffc-clone .ffc-form-note--error {
-  color: #b3261e;
-}
-.ffc-clone .ffc-form-note__title {
-  font-size: 1.15em;
-  font-weight: 700;
-}
-.ffc-clone .ffc-form-note button {
-  margin: 10px 10px 0 0;
-  padding: 8px 16px;
-  border: 1px solid #17708a;
-  background: #fff;
-  color: #17708a;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }

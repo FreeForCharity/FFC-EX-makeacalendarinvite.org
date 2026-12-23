@@ -74,13 +74,6 @@ export const sitePages: readonly SitePage[] = [
       'Take the Next Step',
     ],
   },
-  {
-    path: '/contact/',
-    name: 'contact',
-    title: 'Contact | Make A Calendar Invite',
-    h1: 'Connecting You with Ease',
-    sections: ['Share Your Experience', 'Common Questions About Calendar Invites'],
-  },
 ]
 
 /** The header navigation, as the captured Divi menu renders it. */

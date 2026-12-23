@@ -22,7 +22,7 @@ test.describe('Site-wide footer and page landmarks', () => {
     await expect(footer.getByRole('link', { name: 'Terms of Service', exact: true })).toBeVisible()
   })
 
-  for (const path of ['/', '/contact/', '/privacy-policy/', '/no-such-page/']) {
+  for (const path of ['/', '/how/', '/privacy-policy/', '/no-such-page/']) {
     test(`${path} footer links to Free For Charity and the editing guide`, async ({ page }) => {
       await page.goto(path)
 

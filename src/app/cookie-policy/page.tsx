@@ -112,8 +112,7 @@ export default function CookiePolicy() {
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
             These cookies would support features such as embedded forms. This website does not
-            currently use any: it takes no donations, and its contact form opens your own email app
-            instead of sending your details through this website.
+            currently use any: it takes no donations and has no contact form.
           </p>
 
           {/* 3.3 Analytics Cookies */}

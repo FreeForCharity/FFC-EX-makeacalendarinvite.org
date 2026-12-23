@@ -157,12 +157,11 @@ export default function PrivacyPolicy() {
           </ul>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
-            <strong>3.4. Contact Form</strong>
+            <strong>3.4. Contacting Us by Email</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            Our contact form opens your own email app with your message filled in. Nothing you type
-            is sent to or stored by this website. If you then send the email, we receive your email
-            address, your name and your message.
+            This website has no contact form. If you email us, we receive your email address, your
+            name and your message.
           </p>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">

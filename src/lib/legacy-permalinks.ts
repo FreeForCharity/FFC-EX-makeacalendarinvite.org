@@ -8,7 +8,8 @@ export const LEGACY_PAGE_IDS: Readonly<Record<string, string>> = {
   '9': '/why/',
   '11': '/how/',
   '13': '/tips/',
-  '15': '/contact/',
+  // The Contact page held only the theme's sample text, so it was not kept.
+  '15': '/',
 }
 
 /**

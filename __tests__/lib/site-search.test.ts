@@ -39,17 +39,17 @@ describe('searchSite', () => {
 
 describe('the search page', () => {
   it('reads the words of a page without its markup, styles, header or footer', () => {
-    const text = pageText('contact')
-    expect(text).toContain('How do I cancel a calendar invite?')
+    const text = pageText('tips')
+    expect(text).toContain('Use a clear and concise subject line')
     expect(text).not.toMatch(/[<{]|Yes this site really is|520-222-8104/)
   })
 
-  it('lists all five pages inside the captured header and footer', () => {
+  it('lists all four pages inside the captured header and footer', () => {
     const { body } = new DOMParser().parseFromString(searchPageHtml(), 'text/html')
     const titles = Array.from(body.querySelectorAll('.ffc-search__result h2')).map(
       (h) => h.textContent
     )
-    expect(titles).toEqual(['Home', 'Why', 'How', 'Tips', 'Contact'])
+    expect(titles).toEqual(['Home', 'Why', 'How', 'Tips'])
     expect(body.querySelectorAll('h1')).toHaveLength(1)
     expect(body.querySelector('header .et_pb_menu')).not.toBeNull()
     expect(body.querySelector('#et-main-area')?.textContent).toContain('Yes this site really is')
